@@ -69,7 +69,7 @@ docker run -d --name mihrab --network nextcloud-aio --restart unless-stopped --r
 
 <details><summary><b>HexOS</b></summary>
 
-1. Install **Mihrab** from the apps: until it is in the HexOS catalogue, **Custom Install** in Expert Mode, with [this script](https://github.com/MihrabHQ/mihrab-cli/blob/main/hexos/mihrab.json).
+1. Install **Mihrab** from HexOS's apps, once it is [in its catalogue](https://github.com/eshtek/hexos-app-catalog/pull/318). Until then, add it as a custom app in TrueNAS, which HexOS runs on, as under **TrueNAS** below.
 2. [Install this app](#install-it) in Nextcloud, and press **Look for it** in its settings.
 
 The recitations people choose are kept in Nextcloud's data folder, so in the location you have for large application data. HexOS sets up Nextcloud's background jobs itself, and they go on with the downloads.
