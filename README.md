@@ -18,7 +18,8 @@ The app needs mihrab-cli, and reaches it in one of two ways. Both give the same 
 |---|---|---|
 | **Docker Compose** (the `nextcloud` image, LinuxServer and others) | A server in the same Compose file | `http://mihrab:3847` |
 | **All-in-One** | A server on the `nextcloud-aio` network | `http://mihrab:3847` |
-| **HexOS, TrueNAS, Unraid, Synology, CasaOS** | A server as an app or container of its own, with its port open | `http://<the machine's address>:3847` |
+| **HexOS** | The Mihrab app for HexOS, and **Connect to Mihrab** on Nextcloud's page there | filled in for you |
+| **TrueNAS, Unraid, Synology, CasaOS** | A server as an app or container of its own, with its port open | `http://<the machine's address>:3847` |
 | **Kubernetes** | A server as a Deployment with a Service | `http://mihrab.<namespace>:3847` |
 | **Snap** | A server on the same machine | `http://127.0.0.1:3847` |
 | **Directly on Linux** (Apache or nginx, NextcloudPi, a VM) | The program: **Download and use it** | none needed |
@@ -39,7 +40,7 @@ Add this beside your `nextcloud` service, then press **Look for it**:
     read_only: true
     command: ["serve", "--host", "0.0.0.0"]
     environment:
-      MIHRAB_CITY: Stockholm   # for people who have not chosen a city
+      MIHRAB_CITY: Stockholm   # optional: for people who have not chosen a city
       # MIHRAB_COUNTRY: SE     # where several cities share the name
       # MIHRAB_AUTO_SYNC: "1"  # weekly check for newer corrections
     volumes:
@@ -57,9 +58,17 @@ docker run -d --name mihrab --network nextcloud-aio --restart unless-stopped --r
 ```
 </details>
 
-<details><summary><b>HexOS, TrueNAS and other home servers</b></summary>
+<details><summary><b>HexOS</b></summary>
 
-Add a custom app from Compose YAML. Apps there are on networks of their own, so open the port and use the machine's address:
+1. Install **Mihrab** from the apps: until it is in the HexOS catalogue, **Custom Install** in Expert Mode, with [this script](https://github.com/MihrabHQ/mihrab-cli/blob/main/hexos/mihrab.json).
+2. Open Nextcloud's page in HexOS, **Connections → Connect to Mihrab**. It installs this app in Nextcloud and gives it Mihrab's address. On a HexOS that does not offer it yet: install the app in Nextcloud, and press **Look for it** in its settings.
+
+The recitations people choose are kept in Nextcloud's data folder, so in the location you have for large application data. HexOS sets up Nextcloud's background jobs itself, and they go on with the downloads.
+</details>
+
+<details><summary><b>TrueNAS and other home servers</b></summary>
+
+Add a custom app from Compose YAML. Apps there are on networks of their own, so open the port. **Look for it** finds it there, and the address is the machine's own:
 
 ```yaml
 services:
@@ -67,8 +76,6 @@ services:
     image: ghcr.io/mihrabhq/mihrab-cli:latest
     restart: unless-stopped
     command: ["serve", "--host", "0.0.0.0"]
-    environment:
-      MIHRAB_CITY: Stockholm
     ports:
       - "3847:3847"
 ```

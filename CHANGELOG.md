@@ -8,5 +8,6 @@
 - The times come from mihrab-cli, as a server (`mihrab serve`) or as a program on the same machine, which the app can download itself.
 - The Quran in music players: a server that speaks Subsonic, with the recitations each person chooses of the 59 in the Mihrab app, a key for each player, covers and tags. They are downloaded to the server first and played from there. It is only read.
 - `occ mihrab:download`.
+- **Look for it** finds a server on the machine Nextcloud's container runs on, as on HexOS and TrueNAS.
 - `occ mihrab:status`, `mihrab:connect` and `mihrab:install`.
 - English, Swedish and Arabic.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Mihrab\Tests\Unit;
 
 use OCA\Mihrab\Service\MihrabException;
+use OCA\Mihrab\Service\Connection;
 use OCA\Mihrab\Service\ServerSource;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -75,5 +76,18 @@ class ServerSourceTest extends TestCase {
 			$this->assertStringContainsString('Failed to connect', $e->getMessage());
 			$this->assertStringNotContainsString('59.33', $e->getMessage());
 		}
+	}
+
+	public function testAServerWithoutACityOfItsOwnIsWell(): void {
+		$body = fn (?string $place): string => (string)json_encode(['ok' => true, 'version' => '0.1.0', 'place' => $place]);
+		$this->assertSame('0.1.0', $this->answering(200, $body(null))->status()['version']);
+		$this->assertFalse($this->answering(200, $body(null))->hasOwnPlace());
+		$this->assertTrue($this->answering(200, $body('Stockholm'))->hasOwnPlace());
+	}
+
+	public function testTheMachineUnderneathIsFound(): void {
+		$routes = ["Iface\tDestination\tGateway \tFlags", "eth0\t000011AC\t00000000\t0001", "eth0\t00000000\t010011AC\t0003"];
+		$this->assertSame('172.17.0.1', Connection::gateway($routes));
+		$this->assertNull(Connection::gateway([]));
 	}
 }

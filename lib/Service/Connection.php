@@ -56,12 +56,29 @@ class Connection {
 
 	/** The first of the usual places where a Mihrab server answers, or null. */
 	public function find(): ?string {
-		foreach (self::USUAL as $url) {
+		$host = self::gateway(@file('/proc/net/route') ?: []);
+		foreach (array_unique([...self::USUAL, ...($host === null ? [] : ["http://$host:3847"])]) as $url) {
 			try {
 				$this->times->serverAt($url, 3)->status();
 				return $url;
 			} catch (MihrabException) {
 				continue;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Where this container's traffic leaves by: the machine it runs on, and with it every port that is open there.
+	 * On TrueNAS and HexOS each app has a network of its own, and this is the way from one to another.
+	 *
+	 * @param list<string> $routes the lines of /proc/net/route
+	 */
+	public static function gateway(array $routes): ?string {
+		foreach ($routes as $route) {
+			$f = preg_split('/\s+/', trim($route));
+			if (($f[1] ?? '') === '00000000' && preg_match('/^[0-9A-F]{8}$/', $f[2] ?? '') === 1 && $f[2] !== '00000000') {
+				return long2ip(unpack('V', hex2bin($f[2]))[1]) ?: null;
 			}
 		}
 		return null;

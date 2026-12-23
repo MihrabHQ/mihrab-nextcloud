@@ -44,8 +44,9 @@ class ServerSource implements Source {
 		return $this->get('/api/quran', []);
 	}
 
+	/** One started without a city is well too: here everyone has their own. */
 	public function hasOwnPlace(): bool {
-		return true;
+		return is_string($this->get('/health', [])['place'] ?? null);
 	}
 
 	public function status(): array {

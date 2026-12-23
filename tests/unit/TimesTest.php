@@ -27,6 +27,7 @@ class TimesTest extends TestCase {
 	private string $asr = 'printed';
 	private array $answer = [];
 	private array $asked = [];
+	private ?string $serversPlace = 'Stockholm';
 	private array $kept = [];
 	private Settings $settings;
 	private ITimeFactory $time;
@@ -41,9 +42,13 @@ class TimesTest extends TestCase {
 		$this->settings->method('userChoices')->willReturnCallback(fn () => ['asr' => $this->asr, 'clock' => '24h']);
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(function (string $uri, array $options): IResponse {
-			$this->asked[] = $options['query'];
 			$response = $this->createMock(IResponse::class);
 			$response->method('getStatusCode')->willReturn(200);
+			if (str_ends_with($uri, '/health')) {
+				$response->method('getBody')->willReturn(json_encode(['ok' => true, 'version' => '1', 'place' => $this->serversPlace]));
+				return $response;
+			}
+			$this->asked[] = $options['query'];
 			$response->method('getBody')->willReturn(json_encode($this->answer));
 			return $response;
 		});
@@ -74,6 +79,12 @@ class TimesTest extends TestCase {
 			'times' => array_map(fn ($t) => ['printed' => $t, 'iso' => ''], $printed),
 			'next' => $next,
 		];
+	}
+
+	public function testAsksForACityWhereNobodyHasOne(): void {
+		$this->serversPlace = null;
+		$this->expectExceptionCode(MihrabException::NO_PLACE);
+		$this->times()->today('hassan');
 	}
 
 	public function testKeepsAnAnswerOnlyUntilTheNextPrayer(): void {

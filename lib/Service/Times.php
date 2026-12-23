@@ -84,8 +84,8 @@ class Times {
 	/** What to ask for: the reader's place, else the one for everyone, else the server's own. */
 	private function where(string $userId): array {
 		$place = $this->settings->userPlace($userId) ?? $this->settings->defaultPlace();
-		if ($place === null && !$this->source()->hasOwnPlace()) {
-			if ($this->program->path() === null) {
+		if ($place === null && !$this->remember('own place', [], fn (): array => ['own' => $this->source()->hasOwnPlace()], fn (): int => 600)['own']) {
+			if ($this->settings->server() === '' && $this->program->path() === null) {
 				throw new MihrabException($this->l->t('Prayer times are not connected yet. An administrator does that under Administration settings, Mihrab.'), MihrabException::NOT_CONNECTED);
 			}
 			throw new MihrabException($this->l->t('Choose your city to see its prayer times.'), MihrabException::NO_PLACE);
