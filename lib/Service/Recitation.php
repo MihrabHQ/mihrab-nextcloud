@@ -4,44 +4,64 @@ declare(strict_types=1);
 
 namespace OCA\Mihrab\Service;
 
-/** One whole recitation, an album of 114 surahs, as mihrab-cli's catalogue gives it. */
+/** One recitation, an album: from mihrab-cli's catalogue, with the exact files once they are on this server. */
 class Recitation {
+	/** @var array<int, array{float, int}> by surah: its seconds and bytes, of what is on this server */
+	private array $files = [];
+
 	public function __construct(
 		public readonly string $id,
 		public readonly string $reciterId,
 		public readonly string $reciter,
+		/** The reading, and the style where it is not the ordinary one: "Hafs an Asim, Mujawwad". */
 		public readonly string $reading,
 		public readonly string $album,
-		public readonly string $url,
+		/** The source's name and address, to say where it is from. */
+		public readonly string $source,
+		/** `{surah}` is the number in three digits. */
+		private readonly string $url,
+		/** Whether the source has a file for each ayah, a ZIP of them for each surah. */
+		public readonly bool $joined,
+		/** @var list<int> the surahs there are: all, but for a recording that lacks one */
+		public readonly array $numbers,
 		/** @var list<string> the surahs' names, in the listener's language */
 		private readonly array $surahs,
-		/** @var list<float> */
-		private readonly array $seconds,
-		/** @var list<int> */
-		private readonly array $bytes,
-		/** @var list<int> */
-		private readonly array $starts,
+		/** @var list<int> the source's sizes, to know how much room it needs */
+		private readonly array $sizes,
+		/** @var ?list<float> the lengths to expect, or null where only the files say */
+		private readonly ?array $lengths,
 		/** @var list<string> */
 		private readonly array $notices,
 		/** The same names in the other language, so that either finds it: Arabic for one who reads English, and the reverse. */
-		public readonly string $alsoReciter = '',
+		public readonly string $also = '',
 		/** @var list<string> */
 		private readonly array $alsoSurahs = [],
 	) {
 	}
 
+	/** @param array<int, array{float, int}> $files */
+	public function with(array $files): self {
+		$this->files = $files;
+		return $this;
+	}
+
 	public function surah(int $number): Surah {
-		$i = $number - 1;
-		return new Surah(
-			$this,
-			$number,
-			$this->surahs[$i],
-			$this->seconds[$i],
-			$this->bytes[$i],
-			$this->starts[$i],
-			$this->notices[$i],
-			str_replace('{surah}', sprintf('%03d', $number), $this->url),
-		);
+		[$seconds, $bytes] = $this->files[$number] ?? [0.0, 0];
+		return new Surah($this, $number, $this->surahs[$number - 1], $seconds, $bytes, $this->notices[$number - 1] ?? '', $this->urlOf($number));
+	}
+
+	public function urlOf(int $number): string {
+		return str_replace('{surah}', sprintf('%03d', $number), $this->url);
+	}
+
+	/** What the source's file is said to be, in bytes. */
+	public function sizeAtSource(int $number): int {
+		return $this->sizes[$number - 1];
+	}
+
+	/** How long a surah is to be, or null. */
+	public function expected(int $number): ?float {
+		return $this->lengths[$number - 1] ?? null;
 	}
 
 	/** Everything a surah is looked for by. */
@@ -50,7 +70,12 @@ class Recitation {
 	}
 
 	public function seconds(): float {
-		return array_sum($this->seconds);
+		return array_sum(array_column($this->files, 0));
+	}
+
+	/** How much room all of it takes. */
+	public function size(): int {
+		return array_sum(array_map($this->sizeAtSource(...), $this->numbers));
 	}
 
 	/** Its cover, or the app's where it has none of its own. */

@@ -7,7 +7,7 @@ $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
 ?>
 <div class="section mihrab-section mihrab-form-page" id="mihrab-admin"
 	data-connect="<?php p($to('connect')); ?>" data-find="<?php p($to('find')); ?>" data-install="<?php p($to('install')); ?>"
-	data-place="<?php p($to('place')); ?>" data-sync="<?php p($to('sync')); ?>" data-space="<?php p($to('space')); ?>">
+	data-place="<?php p($to('place')); ?>" data-sync="<?php p($to('sync')); ?>" data-space="<?php p($to('space')); ?>" data-clear="<?php p($to('clear')); ?>">
 	<h2><?php p($l->t('Mihrab')); ?></h2>
 	<p class="settings-hint"><?php p($l->t('The prayer times and the list of recitations come from mihrab-cli. It can be a server Nextcloud asks over the network, or a program on this machine.')); ?></p>
 	<p class="mihrab-status <?php p($status['connected'] ? 'mihrab-on' : 'mihrab-off'); ?>" id="mihrab-status" role="status">
@@ -59,15 +59,18 @@ $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
 		<?php } ?>
 
 		<h3><?php p($l->t('Recitations')); ?></h3>
-		<p><?php p($l->t('A surah played in a music player is fetched from mp3quran.net and kept here, so that it comes from this server the next time. When the space is full, what was played longest ago goes first.')); ?></p>
+		<p><?php p($l->t('The recitations people choose are downloaded from mp3quran.net and EveryAyah.com to this server, once for everyone, and played from here. When space is needed, those nobody has chosen any more are deleted first.')); ?></p>
 		<div>
 			<label for="mihrab-space"><?php p($l->t('Space for recordings')); ?></label>
 			<select id="mihrab-space">
-			<?php foreach ([0 => $l->t('Keep nothing'), 2 => '2 GB', 5 => '5 GB', 10 => '10 GB', 25 => '25 GB', 50 => '50 GB', -1 => $l->t('No limit')] as $gb => $name) { ?>
+			<?php foreach ([0 => $l->t('None: nothing is downloaded'), 5 => '5 GB', 10 => '10 GB', 20 => '20 GB', 50 => '50 GB', 100 => '100 GB', -1 => $l->t('No limit')] as $gb => $name) { ?>
 				<option value="<?php p((string)$gb); ?>"<?php if ($_['space'] === $gb) { print_unescaped(' selected'); } ?>><?php p($name); ?></option>
 			<?php } ?>
 			</select>
-			<p class="settings-hint"><?php p($l->t('%s used now. One whole recitation is 1 to 3.5 GB.', [$_['used']])); ?></p>
+			<p class="settings-hint" id="mihrab-used"><?php p($l->t('%s used now. Most recitations are 1 to 2 GB, and all of them together are about 100 GB.', [$_['used']])); ?></p>
+			<?php if ($_['unwanted'] !== '') { ?>
+				<button type="button" id="mihrab-clear"><?php p($l->t('Delete what nobody has chosen (%s)', [$_['unwanted']])); ?></button>
+			<?php } ?>
 		</div>
 
 		<h3><?php p($l->t('City for everyone')); ?></h3>

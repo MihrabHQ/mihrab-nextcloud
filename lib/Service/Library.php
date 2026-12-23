@@ -7,6 +7,7 @@ namespace OCA\Mihrab\Service;
 use OCA\Mihrab\AppInfo\Application;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Config\IUserConfig;
+use OCP\Config\ValueType;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\L10N\IFactory;
@@ -33,7 +34,12 @@ class Library {
 		private IFactory $languages,
 		private ITimeFactory $time,
 		private IL10N $l,
+		private Shelf $shelf,
 	) {
+	}
+
+	private function fits(mixed $catalogue): bool {
+		return count($catalogue['surahs'] ?? []) === 114 && isset($catalogue['recitations'][0]['files'], $catalogue['recitations'][0]['missing']);
 	}
 
 	private function catalogue(): array {
@@ -42,12 +48,13 @@ class Library {
 		}
 		$file = $this->disk->dir('mihrab-quran', true) . '/catalogue.json';
 		$kept = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
+		$kept = $this->fits($kept) ? $kept : null; // of an earlier version of the app
 		if (is_array($kept) && filemtime($file) > $this->time->getTime() - self::KEEP) {
 			return $this->catalogue = $kept;
 		}
 		try {
 			$answer = $this->times->source()->quran();
-			if (count($answer['surahs'] ?? []) !== 114 || !is_array($answer['recitations'] ?? null)) {
+			if (!$this->fits($answer)) {
 				throw new MihrabException($this->l->t('Mihrab gave an answer this app does not understand. One of the two is probably too old.'), MihrabException::NOT_CONNECTED);
 			}
 			$new = $file . '.' . bin2hex(random_bytes(4));
@@ -75,28 +82,51 @@ class Library {
 			if (preg_match('/^[a-z0-9-]+$/', (string)$r['id']) !== 1 || preg_match('#^https?://#', (string)$r['url']) !== 1) {
 				continue;
 			}
+			$name = $arabic ? 'arabicName' : 'name';
+			$other = $arabic ? 'name' : 'arabicName';
+			$reading = fn (bool $arabic): string => $r['riwayah'][$arabic ? 'arabicName' : 'fullName']
+				. (is_array($r['style'] ?? null) ? ($arabic ? '، ' : ', ') . $r['style'][$arabic ? 'arabicName' : 'name'] : '');
 			$all[$r['id']] = new Recitation(
 				$r['id'],
 				$r['reciter']['id'],
-				$r['reciter'][$arabic ? 'arabicName' : 'name'],
-				$r['riwayah'][$arabic ? 'arabicName' : 'fullName'],
-				$arabic ? 'القرآن الكريم (' . $r['riwayah']['arabicName'] . ')' : 'Quran (' . $r['riwayah']['fullName'] . ')',
+				$r['reciter'][$name],
+				$reading($arabic),
+				($arabic ? 'القرآن الكريم' : 'Quran') . ' (' . $reading($arabic) . ')',
+				$r['source']['name'],
 				$r['url'],
+				$r['files'] === 'ayah',
+				array_values(array_diff(range(1, 114), $r['missing'])),
 				$surahs,
-				$r['seconds'],
 				$r['bytes'],
-				$r['starts'],
+				$r['seconds'],
 				$r['notices'],
-				$r['reciter'][$arabic ? 'name' : 'arabicName'] . ' ' . $r['riwayah'][$arabic ? 'fullName' : 'arabicName'],
+				$r['reciter'][$other] . ' ' . $reading(!$arabic),
 				$also,
 			);
 		}
 		return $all;
 	}
 
-	/** @return array<string, Recitation> the ones this person has chosen */
+	/** @return array<string, Recitation> what this person's players have: what they have chosen and is on this server, all of it */
 	public function of(IUser $user): array {
-		return array_intersect_key($this->all($this->languages->getUserLanguage($user)), array_flip($this->chosen($user->getUID())));
+		$mine = array_intersect_key($this->all($this->languages->getUserLanguage($user)), array_flip($this->chosen($user->getUID())));
+		return array_map(fn (Recitation $r): Recitation => $r->with($this->shelf->files($r->id)), array_filter($mine, $this->shelf->has(...)));
+	}
+
+	/** @return array<string, true> every recitation somebody here has chosen */
+	public function wanted(): array {
+		$wanted = [];
+		foreach ($this->config->getValuesByUsers(self::APP, 'recitations', ValueType::ARRAY) as $ids) {
+			foreach (is_array($ids) ? array_filter($ids, 'is_string') : [] as $id) {
+				$wanted[$id] = true;
+			}
+		}
+		return $wanted;
+	}
+
+	/** How many ayahs a surah has, as the files of ayahs are counted. */
+	public function ayahs(int $surah): int {
+		return (int)$this->catalogue()['surahs'][$surah - 1]['ayahs'];
 	}
 
 	/** @return list<string> */
@@ -111,9 +141,9 @@ class Library {
 
 	/** @param array<string, Recitation> $recitations */
 	public static function surah(array $recitations, string $id): ?Surah {
-		if (preg_match('/^(.+)-(\d{3})$/', $id, $m) !== 1 || (int)$m[2] < 1 || (int)$m[2] > 114) {
+		if (preg_match('/^(.+)-(\d{3})$/', $id, $m) !== 1 || !isset($recitations[$m[1]]) || !in_array((int)$m[2], $recitations[$m[1]]->numbers, true)) {
 			return null;
 		}
-		return isset($recitations[$m[1]]) ? $recitations[$m[1]]->surah((int)$m[2]) : null;
+		return $recitations[$m[1]]->surah((int)$m[2]);
 	}
 }

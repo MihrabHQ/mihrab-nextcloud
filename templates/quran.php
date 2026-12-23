@@ -20,10 +20,12 @@ $row = function (?array $key) use ($l, $_): void { ?>
 <div id="app-content" class="mihrab-page">
 <div class="mihrab" id="mihrab-quran"
 	data-choose="<?php p($url->linkToRoute('mihrab.quran.choose')); ?>"
+	data-download="<?php p($url->linkToRoute('mihrab.quran.download')); ?>"
+	data-state="<?php p(json_encode((object)$_['state'])); ?>"
 	data-keys="<?php p($url->linkToRoute('mihrab.quran.createKey')); ?>">
 	<?php print_unescaped($this->inc('tabs', ['l' => $l, 'here' => 'quran'])); ?>
 	<h2 class="mihrab-title"><?php p($l->t('The Quran in your music player')); ?></h2>
-	<p class="mihrab-date"><?php p($l->t('Choose the recitations you want, make a key for each player, and listen in any app that speaks Subsonic: on your phone, in the car, or on your speakers at home.')); ?></p>
+	<p class="mihrab-date"><?php p($l->t('Choose the recitations you want and they are downloaded to this server. Make a key for each player, and listen in any app that speaks Subsonic: on your phone, in the car, or on your speakers at home.')); ?></p>
 
 <?php if ($_['error'] !== null) { ?>
 	<div class="mihrab-notice" role="status">
@@ -38,17 +40,24 @@ $row = function (?array $key) use ($l, $_): void { ?>
 			<h3><?php p($l->t('Your recitations')); ?></h3>
 			<span class="mihrab-date" id="mihrab-count" role="status" data-text="<?php p($l->t('%1$s of %2$s chosen', ['{n}', '{all}'])); ?>"><?php p($l->t('%1$s of %2$s chosen', [(string)count(array_intersect_key($_['recitations'], array_flip($chosen))), (string)count($_['recitations'])])); ?></span>
 		</div>
+		<?php if ($_['off']) { ?>
+			<p class="mihrab-notice"><?php p($l->t('Nothing is downloaded on this server just now. An administrator can allow space for recordings in the settings.')); ?></p>
+		<?php } ?>
+		<input type="search" id="mihrab-filter" placeholder="<?php p($l->t('Find a reciter or a reading')); ?>" aria-label="<?php p($l->t('Find a reciter or a reading')); ?>">
 		<ul class="mihrab-albums">
 		<?php foreach ($_['recitations'] as $r) { ?>
-			<li>
+			<li data-id="<?php p($r->id); ?>" data-find="<?php p($r->reciter . ' ' . $r->reading . ' ' . $r->also); ?>">
 				<label>
 					<input type="checkbox" value="<?php p($r->id); ?>"<?php if (in_array($r->id, $chosen, true)) { print_unescaped(' checked'); } ?>>
 					<img src="<?php p($url->imagePath('mihrab', 'covers/' . basename($r->cover()))); ?>" alt="" loading="lazy" width="800" height="800">
 					<span class="mihrab-album-name"><bdi><?php p($r->reciter); ?></bdi></span>
-					<span class="mihrab-date"><bdi><?php p($r->reading); ?></bdi> · <?php p($l->t('%d hours', [(int)round($r->seconds() / 3600)])); ?></span>
+					<span class="mihrab-date"><bdi><?php p($r->reading); ?></bdi></span>
+					<span class="mihrab-date mihrab-size"><bdi><?php p($_['size']($r->size())); ?></bdi><?php if (count($r->numbers) < 114) { p(' · ' . $l->t('without surah %s', [implode(', ', array_diff(range(1, 114), $r->numbers))])); } ?></span>
+					<span class="mihrab-state"></span>
+					<progress class="mihrab-progress" max="<?php p((string)count($r->numbers)); ?>" value="0" hidden></progress>
 				</label>
 				<button type="button" class="mihrab-listen" data-src="<?php p($url->linkToRoute('mihrab.quran.listen', ['recitation' => $r->id])); ?>"
-					aria-label="<?php p($l->t('Hear %s', [$r->reciter])); ?>" aria-pressed="false"></button>
+					aria-label="<?php p($l->t('Hear %s', [$r->reciter])); ?>" aria-pressed="false" hidden></button>
 			</li>
 		<?php } ?>
 		</ul>

@@ -12,14 +12,18 @@ Short guide for anyone working in `MihrabHQ/mihrab-nextcloud`.
    config.php. It is started without a shell and without Nextcloud's own
    environment.
 4. **No analytics, no location lookup.** The network is used only for the
-   server's address, for a recording someone plays, and for GitHub when an
-   administrator asks for a download or the weekly check.
-5. **The music server is only read.** What would change something is refused
+   server's address, to download the recitations people have chosen, and for
+   GitHub when an administrator asks for a download or the weekly check.
+5. **Nothing is relayed.** A recitation is downloaded to the server whole
+   (`Downloads`), and players are given only what is on its disk. No request
+   from a player may ever lead to one to the recordings' source.
+   And **it is only read**: what would change something is refused
    (`Subsonic::CHANGES`), what a player reports is not kept, and only what a
    person has chosen is there for them. A key is stored hashed and encrypted,
    and shown once.
-6. **The recitations are mihrab-cli's catalogue**: names, lengths, sizes. What
-   a player is told and the tag in the file are made from the same record. A
+6. **The recitations are mihrab-cli's catalogue**, which is the Mihrab app's
+   list, all of it. What a player is told and the tag in the file are made
+   from the same record, with the length and size of the file that is here. A
    new recitation is added there, then given its cover with
    `scripts/covers.py`.
 7. **Wording**: "matches the published timetable", never "official", "the

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace OCA\Mihrab\Tests\Unit;
 
 use OCA\Mihrab\Http\SubsonicResponse;
-use OCA\Mihrab\Service\Audio;
 use OCA\Mihrab\Service\Disk;
 use OCA\Mihrab\Service\Library;
 use OCA\Mihrab\Service\MihrabException;
+use OCA\Mihrab\Service\Shelf;
 use OCA\Mihrab\Service\Source;
 use OCA\Mihrab\Service\Subsonic;
 use OCA\Mihrab\Service\SubsonicException;
@@ -17,9 +17,6 @@ use OCA\Mihrab\Service\Tag;
 use OCA\Mihrab\Service\Times;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Config\IUserConfig;
-use OCP\Http\Client\IClientService;
-use OCP\IAppConfig;
-use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IUser;
@@ -32,7 +29,8 @@ class RecitationTest extends TestCase {
 	private string $language = 'en';
 	private ?\Exception $down = null;
 	private int $asked = 0;
-	private int $space = 5;
+	/** On the server, all of it. */
+	private array $here = ['balilah', 'husary-warsh', 'husary-qalun', 'zahrani'];
 
 	protected function setUp(): void {
 		$this->dir = sys_get_temp_dir() . '/mihrab-test-' . bin2hex(random_bytes(6));
@@ -53,8 +51,9 @@ class RecitationTest extends TestCase {
 		$one = fn (string $id, string $who, string $name, string $arabic, string $reading, string $readingArabic): array => [
 			'id' => $id, 'reciter' => ['id' => $who, 'name' => $name, 'arabicName' => $arabic],
 			'riwayah' => ['name' => $reading, 'fullName' => $reading, 'arabicName' => $readingArabic],
+			'style' => null, 'source' => ['name' => 'source.test', 'url' => 'https://source.test'], 'files' => 'surah', 'missing' => [],
 			'url' => "https://source.test/$id/{surah}.mp3",
-			'seconds' => array_fill(0, 114, 100.0), 'bytes' => array_fill(0, 114, 1_610_000), 'starts' => array_fill(0, 114, 10_000),
+			'seconds' => array_fill(0, 114, 101.0), 'bytes' => array_fill(0, 114, 1_610_000),
 			'notices' => array_fill(0, 114, 'حقوق التسجيل محفوظة'),
 		];
 		return [
@@ -66,6 +65,17 @@ class RecitationTest extends TestCase {
 				$one('zahrani', 'az-zahrani', 'Az-Zahrani', 'الزهراني', 'Hafs an Asim', 'حفص عن عاصم'),
 			],
 		];
+	}
+
+	private function shelf(): Shelf {
+		$shelf = new Shelf($this->disk());
+		foreach ($this->here as $id) {
+			$dir = $shelf->dir($id, true);
+			if (!is_file("$dir/index.json")) {
+				file_put_contents("$dir/index.json", json_encode(array_fill_keys(range(1, 114), [100.0, 1_600_000])));
+			}
+		}
+		return $shelf;
 	}
 
 	private function library(): Library {
@@ -82,7 +92,7 @@ class RecitationTest extends TestCase {
 		$languages->method('getUserLanguage')->willReturnCallback(fn () => $this->language);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => time());
-		return new Library($times, $this->disk(), $config, $languages, $time, $this->createMock(IL10N::class));
+		return new Library($times, $this->disk(), $config, $languages, $time, $this->createMock(IL10N::class), $this->shelf());
 	}
 
 	private function user(): IUser {
@@ -137,6 +147,28 @@ class RecitationTest extends TestCase {
 		return array_map(fn (string $q): array => [$q], ['createPlaylist', 'updatePlaylist', 'deletePlaylist', 'star', 'unstar', 'setRating', 'createShare', 'createUser', 'changePassword', 'savePlayQueue', 'createBookmark', 'startScan', 'STAR']);
 	}
 
+	public function testARecitationIsThereOnceAllOfItIs(): void {
+		$index = $this->shelf()->dir('balilah') . '/index.json';
+		$files = json_decode(file_get_contents($index), true);
+		unset($files[114]);
+		file_put_contents($index, json_encode((object)$files));
+		$this->assertSame(['album-husary-qalun', 'album-husary-warsh'], array_column($this->ask('getAlbumList2')['albumList2']['album'], 'id'));
+		$this->expectExceptionCode(SubsonicException::NOT_FOUND);
+		$this->ask('getSong', ['id' => 'balilah-001']);
+	}
+
+	public function testAFileThatIsNotAsItWasIsNotGivenOutAndIsDownloadedAgain(): void {
+		$shelf = $this->shelf();
+		$surah = $this->surah();
+		$f = fopen($shelf->path('balilah', 18), 'wb');
+		ftruncate($f, 1_600_000);
+		$this->assertSame($shelf->path('balilah', 18), $shelf->file($surah));
+		ftruncate($f, 1_000);
+		clearstatcache();
+		$this->assertNull($shelf->file($surah));
+		$this->assertArrayNotHasKey(18, (new Shelf($this->disk()))->files('balilah'));
+	}
+
 	public function testOneWhoHasChosenNothingHasNothing(): void {
 		$this->chosen = [];
 		$this->assertSame([], $this->ask('getArtists')['artists']['index']);
@@ -153,7 +185,8 @@ class RecitationTest extends TestCase {
 	}
 
 	private function surah(string $id = 'balilah-018', string $language = 'en'): Surah {
-		return Library::surah($this->library()->all($language), $id);
+		$this->language = $language;
+		return Library::surah($this->library()->of($this->user()), $id);
 	}
 
 	public function testATagSaysWhatTheServerSays(): void {
@@ -176,51 +209,6 @@ class RecitationTest extends TestCase {
 			$this->assertSame('حقوق التسجيل محفوظة', $frames['TCOP'], 'the source’s notice is kept');
 			$this->assertStringEndsWith((string)file_get_contents($surah->recitation->cover()), $frames['APIC']);
 		}
-	}
-
-	private function audio(): Audio {
-		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueInt')->willReturnCallback(fn () => $this->space);
-		return new Audio($this->disk(), $config, $this->createMock(IClientService::class), $this->createMock(ICacheFactory::class));
-	}
-
-	private function keep(string $id, int $bytes, int $age): string {
-		[$album, $number] = [substr($id, 0, -4), substr($id, -3)];
-		$file = $this->disk()->dir("mihrab-quran/$album", true) . "/$number.mp3";
-		$f = fopen($file, 'wb');
-		ftruncate($f, $bytes);
-		fclose($f);
-		touch($file, time() - $age);
-		return $file;
-	}
-
-	public function testWhatWasPlayedLongestAgoGoesFirst(): void {
-		$old = $this->keep('balilah-001', 900_000_000, 500);
-		$new = $this->keep('balilah-002', 900_000_000, 100);
-		$this->space = 2;
-		$this->assertNotNull($this->audio()->begin($this->surah()));
-		$this->assertFileExists($old, 'there is room');
-		$this->keep('balilah-003', 300_000_000, 50);
-		$this->audio()->begin($this->surah());
-		$this->assertFileDoesNotExist($old);
-		$this->assertFileExists($new);
-		$this->space = 0;
-		$this->assertNull($this->audio()->begin($this->surah()));
-	}
-
-	public function testOnlyAWholeFileIsKept(): void {
-		$audio = $this->audio();
-		$surah = $this->surah();
-		foreach ([1_610_000 => true, 1_600_000 => false] as $bytes => $whole) {
-			$part = $audio->begin($surah);
-			file_put_contents($part, str_repeat('x', $bytes));
-			$audio->finish($surah, $part);
-			$this->assertFileDoesNotExist($part);
-			$this->assertSame($whole, $audio->kept($surah) !== null);
-			exec('rm -rf ' . escapeshellarg($this->disk()->dir('mihrab-quran/balilah')));
-		}
-		$this->keep('balilah-018', 999, 0);
-		$this->assertNull($audio->kept($surah), 'of a file the source has since replaced');
 	}
 
 	public function testAnswersInXmlAndJson(): void {

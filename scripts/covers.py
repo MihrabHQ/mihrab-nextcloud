@@ -4,7 +4,7 @@
     python3 scripts/covers.py catalog.json <Amiri.ttf> [chrome]
 
 Drawn, and not photographs of the reciters: the arch, a star of each
-reciter's own, and the names. The colour is the reading's.
+reciter's own, and the names. The colour is the reading's, or the style's.
 """
 import html, json, math, pathlib, sys
 from playwright.sync_api import sync_playwright
@@ -12,10 +12,12 @@ from playwright.sync_api import sync_playwright
 catalog, font = json.load(open(sys.argv[1])), pathlib.Path(sys.argv[2]).resolve().as_uri()
 out = pathlib.Path(__file__).parent.parent / 'img' / 'covers'
 SIZE = 800
-GROUND = {'Hafs': ('#1f6a51', '#0c3529'), "Shu'bah": ('#7a5a22', '#3c2a0d'), 'Warsh': ('#2a5583', '#112a47'), 'Qalun': ('#7a3550', '#3b1527')}
+GROUND = {'Hafs': ('#1f6a51', '#0c3529'), "Shu'bah": ('#7a5a22', '#3c2a0d'), 'Warsh': ('#2a5583', '#112a47'), 'Qalun': ('#7a3550', '#3b1527'),
+          'Mujawwad': ('#1d6474', '#0b303a'), 'Muallim': ('#566628', '#283011')}
 GOLD = '#ecd9a8'
-# Points, how deep, and how many turned over each other: a dozen that are told apart as small as a list shows them.
+# Points, how deep, and how many turned over each other: one for each reciter.
 STARS = [(8, .77, 1), (12, .72, 1), (6, .58, 2), (16, .82, 1), (8, .55, 2), (10, .62, 1), (5, .5, 2), (12, .5, 1), (7, .66, 1), (24, .86, 1), (5, .62, 1), (9, .6, 2)]
+STARS += [(p, d, t) for t, d in ((1, .45), (2, .8), (1, .9), (2, .38)) for p in (6, 8, 10, 7, 12, 9, 5, 16, 11, 14)]
 
 
 def star(cx, cy, r, points, depth, turns):
@@ -34,7 +36,7 @@ def arch(half, top, foot, width, alpha):
 
 def page(arabic, latin, reading, reading_arabic, ground, mark):
     size = 86 if len(arabic) <= 13 else 74 if len(arabic) <= 18 else 62
-    latin_size = 44 if len(latin) <= 20 else 37
+    latin_size = 44 if len(latin) <= 20 else 37 if len(latin) <= 25 else 32
     return f'''<!doctype html><meta charset="utf-8"><style>
 @font-face{{font-family:A;src:url({font})}}
 *{{margin:0;box-sizing:border-box}}body{{width:{SIZE}px;height:{SIZE}px;background:linear-gradient(160deg,{ground[0]},{ground[1]});color:#fff;position:relative;overflow:hidden;text-align:center}}
@@ -43,7 +45,7 @@ svg{{position:absolute;inset:0}}div{{position:absolute;left:0;right:0}}
 .r{{font:38px/1.3 A;top:556px;color:{GOLD};direction:rtl}}
 .l{{font:600 {latin_size}px/1.2 A;top:668px}}.s{{font:30px/1.2 A;top:724px;color:{GOLD}}}
 </style><svg viewBox="0 0 {SIZE} {SIZE}">{arch(290, 40, 640, 7, .95)}{arch(262, 74, 640, 2.5, .6)}<path d="M80 640H720" stroke="{GOLD}" stroke-width="7"/>{star(400, 232, 74, *mark)}</svg>
-<div class="a"><span>{html.escape(arabic.replace("بن ", "بن\u00a0"))}</span></div><div class="r">{html.escape(reading_arabic)}</div><div class="l">{html.escape(latin)}</div><div class="s">{html.escape(reading)}</div>'''
+<div class="a"><span>{html.escape(arabic.replace("بن ", "بن\u00a0").replace("عبد ", "عبد\u00a0"))}</span></div><div class="r">{html.escape(reading_arabic)}</div><div class="l">{html.escape(latin)}</div><div class="s">{html.escape(reading)}</div>'''
 
 
 with sync_playwright() as p:
@@ -57,7 +59,7 @@ with sync_playwright() as p:
         person = r['reciter']['id']
         # The star is the reciter's, on every album of theirs.
         mark = people.setdefault(person, STARS[len(people) % len(STARS)])
-        covers.append((r['id'], page(r['reciter']['arabicName'], r['reciter']['name'], 'Quran · ' + r['riwayah']['fullName'], r['riwayah']['arabicName'], GROUND[r['riwayah']['name']], mark)))
+        covers.append((r['id'], page(r['reciter']['arabicName'], r['reciter']['name'], ' · '.join(['Quran', r['riwayah']['fullName']] + ([r['style']['name']] if r['style'] else [])), r['riwayah']['arabicName'] + (' · ' + r['style']['arabicName'] if r['style'] else ''), GROUND[(r['style'] or r['riwayah'])['name']], mark)))
     for name, body in covers:
         work.write_text(body)
         tab.goto(work.as_uri())

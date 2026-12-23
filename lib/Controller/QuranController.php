@@ -6,10 +6,12 @@ namespace OCA\Mihrab\Controller;
 
 use OCA\Mihrab\AppInfo\Application;
 use OCA\Mihrab\Http\AudioResponse;
-use OCA\Mihrab\Service\Audio;
+use OCA\Mihrab\Service\Downloads;
 use OCA\Mihrab\Service\Keys;
 use OCA\Mihrab\Service\Library;
 use OCA\Mihrab\Service\MihrabException;
+use OCA\Mihrab\Service\Recitation;
+use OCA\Mihrab\Service\Shelf;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -32,7 +34,8 @@ class QuranController extends Controller {
 		IRequest $request,
 		private Library $library,
 		private Keys $keys,
-		private Audio $audio,
+		private Shelf $shelf,
+		private Downloads $downloads,
 		private IFactory $languages,
 		private IGroupManager $groups,
 		private IDateTimeFormatter $dates,
@@ -50,6 +53,9 @@ class QuranController extends Controller {
 		$params = [
 			'l' => $this->l,
 			'recitations' => [],
+			'state' => [],
+			'off' => false,
+			'size' => fn (int $bytes): string => Util::humanFileSize($bytes),
 			'chosen' => $this->library->chosen($user),
 			'error' => null,
 			'mendUrl' => null,
@@ -61,7 +67,14 @@ class QuranController extends Controller {
 			'date' => fn (int $time): string => $this->dates->formatDate($time, 'medium'),
 		];
 		try {
-			$params['recitations'] = $this->library->all($this->languages->findLanguage(Application::APP_ID));
+			// Theirs first, and then in the order of the Mihrab app.
+			$all = $this->library->all($this->languages->findLanguage(Application::APP_ID));
+			$params['recitations'] = array_map(
+				fn (Recitation $r): Recitation => $r->with($this->shelf->files($r->id)),
+				array_intersect_key($all, array_flip($params['chosen'])) + $all,
+			);
+			$params['state'] = $this->downloads->state();
+			$params['off'] = $this->downloads->space() === 0;
 		} catch (MihrabException $e) {
 			$params['error'] = $e->getMessage();
 			if ($this->groups->isAdmin($user)) {
@@ -86,7 +99,19 @@ class QuranController extends Controller {
 	public function choose(array $recitations = []): DataResponse {
 		return $this->answer(function () use ($recitations) {
 			$this->library->choose((string)$this->userId, $recitations);
-			return ['chosen' => $this->library->chosen((string)$this->userId)];
+			return ['state' => $this->downloads->state()];
+		});
+	}
+
+	/**
+	 * How it stands with the downloads. While the page is open it asks again
+	 * and again, and each time a turn of downloading is done before the answer.
+	 */
+	#[NoAdminRequired]
+	public function download(): DataResponse {
+		return $this->answer(function () {
+			$more = $this->downloads->work(8);
+			return ['state' => $this->downloads->state(), 'more' => $more];
 		});
 	}
 
@@ -104,15 +129,17 @@ class QuranController extends Controller {
 		});
 	}
 
-	/** Al-Fatihah of a recitation, to hear a reciter before choosing. */
+	/** Al-Fatihah of a recitation that is on this server. */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function listen(string $recitation): Response {
 		try {
 			$r = $this->library->all('en')[$recitation] ?? null;
-			return $r === null
+			$surah = $r?->with($this->shelf->files($recitation))->surah(1);
+			$file = $surah === null ? null : $this->shelf->file($surah);
+			return $file === null
 				? new DataResponse([], Http::STATUS_NOT_FOUND)
-				: new AudioResponse($this->audio, $r->surah(1), $this->request->getHeader('Range'), $this->request->getMethod() === 'HEAD');
+				: new AudioResponse($file, $surah, $this->request->getHeader('Range'), $this->request->getMethod() === 'HEAD');
 		} catch (MihrabException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_GATEWAY);
 		}

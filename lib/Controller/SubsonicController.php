@@ -7,12 +7,13 @@ namespace OCA\Mihrab\Controller;
 use OCA\Mihrab\AppInfo\Application;
 use OCA\Mihrab\Http\AudioResponse;
 use OCA\Mihrab\Http\SubsonicResponse;
-use OCA\Mihrab\Service\Audio;
 use OCA\Mihrab\Service\Keys;
 use OCA\Mihrab\Service\Library;
 use OCA\Mihrab\Service\MihrabException;
+use OCA\Mihrab\Service\Shelf;
 use OCA\Mihrab\Service\Subsonic;
 use OCA\Mihrab\Service\SubsonicException;
+use OCA\Mihrab\Service\Surah;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -39,7 +40,7 @@ class SubsonicController extends Controller {
 		private Keys $keys,
 		private Library $library,
 		private Subsonic $subsonic,
-		private Audio $audio,
+		private Shelf $shelf,
 		private IAppManager $apps,
 		private LoggerInterface $logger,
 	) {
@@ -69,13 +70,7 @@ class SubsonicController extends Controller {
 			$user = $this->keys->user($sent);
 			$id = is_string($sent['id'] ?? null) ? $sent['id'] : '';
 			return $this->open(match (strtolower($question)) {
-				'stream', 'download' => new AudioResponse(
-					$this->audio,
-					$this->subsonic->surah($this->library->of($user), $id),
-					$this->request->getHeader('Range'),
-					$this->request->getMethod() === 'HEAD',
-					strtolower($question) === 'download',
-				),
+				'stream', 'download' => $this->sound($this->subsonic->surah($this->library->of($user), $id), strtolower($question) === 'download'),
 				'getcoverart' => $this->cover($this->subsonic->cover($this->library->of($user), $id)),
 				default => new SubsonicResponse($this->subsonic->answer($question, $sent, $user), $sent, $version),
 			});
@@ -85,6 +80,11 @@ class SubsonicController extends Controller {
 			$this->logger->warning('Mihrab could not answer a music player: ' . $e->getMessage(), ['app' => Application::APP_ID]);
 			return $this->open(SubsonicResponse::failure(SubsonicException::GENERIC, $e->getMessage(), $sent, $version));
 		}
+	}
+
+	private function sound(Surah $surah, bool $download): Response {
+		$file = $this->shelf->file($surah) ?? throw new SubsonicException('This recitation is being downloaded to the server again.', SubsonicException::NOT_FOUND);
+		return new AudioResponse($file, $surah, $this->request->getHeader('Range'), $this->request->getMethod() === 'HEAD', $download);
 	}
 
 	private function cover(string $file): Response {

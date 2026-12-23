@@ -97,6 +97,7 @@ occ mihrab:connect http://mihrab:3847  # use this one
 occ mihrab:install                     # download the program, or update it, and use it
 occ mihrab:connect --program           # use the program instead of a server
 occ mihrab:status                      # what is answering
+occ mihrab:download                    # download the chosen recitations now
 ```
 
 ## For each person
@@ -111,21 +112,28 @@ Reminders and a calendar come from mihrab-cli itself: [Talk messages and calenda
 
 The app is a music server that speaks Subsonic, which many players do: Symfonium, DSub, Tempo, Substreamer, Amperfy, Feishin, Music Assistant and others.
 
-1. Open **Mihrab → Quran** and choose recitations. There are 14, by 12 reciters, in Hafs, Shu'bah, Warsh and Qalun.
-2. **Make a key** for the player. It is shown once.
-3. In the player, add a server of the kind Subsonic or OpenSubsonic, with the address and user name on the page, and the key as the password. A player that asks for an API key takes the same key alone.
+1. Open **Mihrab → Quran** and choose recitations. They are the ones the Mihrab app has: 59, by 50 reciters, in Hafs, Shu'bah, Warsh and Qalun, murattal, mujawwad and muallim.
+2. They are downloaded to your server. The page shows how far each has come; close it if you like, and the background jobs go on with it.
+3. **Make a key** for the player. It is shown once.
+4. In the player, add a server of the kind Subsonic or OpenSubsonic, with the address and user name on the page, and the key as the password. A player that asks for an API key takes the same key alone.
 
-A reciter is an artist, a recitation an album, and a surah a track, numbered 1 to 114. Each has its cover, exact length and size, and the file itself carries the same tags, so a surah downloaded for a trip is named as it was on the server. Someone who uses Nextcloud in Arabic gets the names in Arabic. A search finds a surah in either language.
+A reciter is an artist, a recitation an album, and a surah a track with its own number, 1 to 114. Each has its cover, exact length and size, and the file itself carries the same tags, so a surah downloaded for a trip is named as it was on the server. Someone who uses Nextcloud in Arabic gets the names in Arabic. A search finds a surah in either language.
 
+- **It is played from your server, and only from there.** A player has a recitation once all of it is downloaded. Nothing is fetched because somebody plays something.
+- **Once for everyone.** What two people choose is downloaded once.
 - **It is only read.** A playlist, star, rating or queue sent by a player is refused, and nothing a player reports about what is played is kept. Playlists a player keeps on the device itself still work.
 - **A key opens only this.** It is not your Nextcloud password and does not open your files. Delete it on the same page, and its player stops working at once.
-- **Space.** A surah comes from its source the first time it is played, and is kept for the next. The administrator sets how much is kept, 5 GB unless changed; what was played longest ago goes first. One whole recitation is 1.2 to 3.4 GB.
+- **Space.** Most recitations are 1 to 2 GB, and all of them about 100 GB. The administrator sets how much is allowed, 20 GB unless changed. When there is not room for a new one, those nobody has chosen any more are deleted for it; one somebody has chosen never is. They are in Nextcloud's data directory, under `appdata_…/mihrab-quran`, and are left there if the app is removed.
 - Each player that is playing holds one PHP worker while the sound is sent, as a file download does.
 - Some players put the key in the address they ask, so it can end up in your web server's log. The key can be deleted at any time.
 
+The recordings are whole surahs from [mp3quran.net](https://mp3quran.net), as their reciters recorded them. Two reciters, Aziz Alili and Karim Mansouri, are only to be had ayah by ayah, from [EveryAyah.com](https://everyayah.com), and are joined on your server. Al-Bu'ayjan's recording has no whole surah 20, so his album is without it.
+
+For a server without background jobs, or in a hurry: `occ mihrab:download` downloads what has been chosen, now.
+
 ## Privacy
 
-Nothing is counted, reported or looked up. Nextcloud asks the server you name, with a person's city and never who they are; GitHub is asked only when an administrator presses **Download**, or turns on the weekly check. Recordings are fetched from mp3quran.net by Nextcloud itself, so that site sees your server's address and which surah, and neither who listens nor their player.
+Nothing is counted, reported or looked up. Nextcloud asks the server you name, with a person's city and never who they are; GitHub is asked only when an administrator presses **Download**, or turns on the weekly check. Recordings are downloaded from mp3quran.net and EveryAyah.com by Nextcloud itself, once: those sites see your server's address and which recitation, and not who chose it, nor when anybody listens.
 
 Mihrab is independent and not affiliated with any religious authority.
 

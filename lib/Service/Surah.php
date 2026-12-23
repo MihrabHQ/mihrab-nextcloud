@@ -11,9 +11,8 @@ class Surah {
 		public readonly int $number,
 		public readonly string $name,
 		public readonly float $seconds,
-		/** The source's file: its size, and the byte its sound begins at after its own tag. */
+		/** The size of its sound on this server, without a tag. */
 		public readonly int $bytes,
-		public readonly int $start,
 		public readonly string $notice,
 		public readonly string $url,
 	) {
@@ -24,6 +23,6 @@ class Surah {
 	}
 
 	public function kbps(): int {
-		return (int)round(($this->bytes - $this->start) * 8 / $this->seconds / 1000);
+		return $this->seconds > 0 ? (int)round($this->bytes * 8 / $this->seconds / 1000) : 0;
 	}
 }

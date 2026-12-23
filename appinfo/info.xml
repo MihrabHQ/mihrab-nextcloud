@@ -12,11 +12,11 @@
 
 **Prayer times.** Today's times on your dashboard, with a countdown to the next prayer, and the month on a page of its own, for the city each person chooses. They match the published timetables of 28 national and regional authorities to the minute, and it says so when it cannot.
 
-**The Quran in your music player.** Choose your reciters, make a key for each player, and listen in any app that speaks Subsonic: Symfonium, Tempo, Amperfy, Feishin, Music Assistant and others. Every surah has its right name, number, reciter, length and cover. Players can only listen: nothing can be changed from them.
+**The Quran in your music player.** Choose your reciters, make a key for each player, and listen in any app that speaks Subsonic: Symfonium, Tempo, Amperfy, Feishin, Music Assistant and others. The recitations are downloaded to your server first and played from there. Every surah has its right name, number, reciter, length and cover. Players can only listen: nothing can be changed from them.
 
 It stands on [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), as a server beside Nextcloud or as a program on the same machine, which the app can put there with one button.
 
-No ads, analytics or tracking. The recitations are from [mp3quran.net](https://mp3quran.net), fetched by your server and not by the player.
+No ads, analytics or tracking. The recitations are from [mp3quran.net](https://mp3quran.net) and [EveryAyah.com](https://everyayah.com), downloaded once by your server.
 
 Mihrab is independent and not affiliated with any religious authority.]]></description>
 	<version>0.2.0</version>
@@ -37,11 +37,13 @@ Mihrab is independent and not affiliated with any religious authority.]]></descr
 	</dependencies>
 	<background-jobs>
 		<job>OCA\Mihrab\BackgroundJob\SyncJob</job>
+		<job>OCA\Mihrab\BackgroundJob\DownloadJob</job>
 	</background-jobs>
 	<commands>
 		<command>OCA\Mihrab\Command\Status</command>
 		<command>OCA\Mihrab\Command\Connect</command>
 		<command>OCA\Mihrab\Command\Install</command>
+		<command>OCA\Mihrab\Command\Download</command>
 	</commands>
 	<settings>
 		<admin>OCA\Mihrab\Settings\Admin</admin>

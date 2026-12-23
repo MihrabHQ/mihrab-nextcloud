@@ -11,6 +11,51 @@ document.addEventListener('DOMContentLoaded', () => {
 	const count = document.getElementById('mihrab-count')
 	const said = root.querySelector('.mihrab-albums + .mihrab-said')
 	let saving = Promise.resolve()
+
+	// How it stands with each: on the server, on its way, or waiting.
+	const rows = new Map([...root.querySelectorAll('.mihrab-albums li')].map((row) => [row.dataset.id, row]))
+	const show = (state) => {
+		for (const [id, row] of rows) {
+			const it = state[id]
+			const chosen = row.querySelector('input').checked
+			const text = row.querySelector('.mihrab-state')
+			const bar = row.querySelector('progress')
+			const under = Boolean(it) && !it.ready && chosen
+			text.classList.toggle('mihrab-wrong', under && it.note !== '')
+			text.textContent = it?.ready
+				? t('mihrab', 'On this server')
+				: !under
+					? ''
+					: it.note || (it.done > 0 ? t('mihrab', 'Downloading: {n} of {all}', { n: it.done, all: it.of }) : t('mihrab', 'Waiting to be downloaded'))
+			bar.hidden = !under
+			bar.value = it?.done ?? 0
+			row.querySelector('.mihrab-listen').hidden = !it?.ready
+		}
+	}
+	// While the page is open it does the downloading, a few seconds at a time; the server goes on with it afterwards.
+	let working = false
+	const work = async () => {
+		if (working) {
+			return
+		}
+		working = true
+		for (let wait = 0; ;) {
+			const asked = Date.now()
+			try {
+				const { state, more } = await ask('POST', root.dataset.download, {})
+				show(state)
+				if (!Object.values(state).some((it) => it.wanted && !it.ready)) {
+					break
+				}
+				// What cannot go on now is looked at again now and then; what another turn is at, a little later.
+				wait = more ? (Date.now() - asked < 1500 ? 3000 : 0) : 30000
+			} catch {
+				wait = 30000
+			}
+			await new Promise((resolve) => { setTimeout(resolve, wait) })
+		}
+		working = false
+	}
 	const tally = () => {
 		const n = boxes.filter((box) => box.checked).length
 		count.textContent = count.dataset.text.replace('{n}', n).replace('{all}', boxes.length)
@@ -20,8 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			tally()
 			saving = saving.then(async () => {
 				try {
-					await ask('PUT', root.dataset.choose, { recitations: boxes.filter((b) => b.checked).map((b) => b.value) })
-					say(said, t('mihrab', 'Saved. A player shows it the next time it looks.'))
+					const { state } = await ask('PUT', root.dataset.choose, { recitations: boxes.filter((b) => b.checked).map((b) => b.value) })
+					show(state)
+					say(said, t('mihrab', 'Saved. A player has a recitation when all of it is on this server.'))
+					work()
 				} catch (error) {
 					box.checked = !box.checked
 					tally()
@@ -30,6 +77,22 @@ document.addEventListener('DOMContentLoaded', () => {
 			})
 		})
 	}
+
+	const state = JSON.parse(root.dataset.state)
+	show(state)
+	if (Object.values(state).some((it) => it.wanted && !it.ready)) {
+		work()
+	}
+
+	// Finding one among many, however it is spelt.
+	const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N} ]/gu, '')
+	document.getElementById('mihrab-filter')?.addEventListener('input', (event) => {
+		const words = plain(event.target.value).split(' ').filter(Boolean)
+		for (const row of rows.values()) {
+			const text = plain(row.dataset.find)
+			row.hidden = !words.every((word) => text.includes(word))
+		}
+	})
 
 	// Hearing a reciter: one at a time.
 	const audio = new Audio()

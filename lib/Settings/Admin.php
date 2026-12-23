@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace OCA\Mihrab\Settings;
 
 use OCA\Mihrab\AppInfo\Application;
-use OCA\Mihrab\Service\Audio;
+use OCA\Mihrab\Service\Downloads;
 use OCA\Mihrab\Service\Connection;
 use OCA\Mihrab\Service\Program;
 use OCA\Mihrab\Service\Settings;
+use OCA\Mihrab\Service\Shelf;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IL10N;
 use OCP\Settings\ISettings;
@@ -18,7 +19,8 @@ class Admin implements ISettings {
 	public function __construct(
 		private Connection $connection,
 		private Program $program,
-		private Audio $audio,
+		private Downloads $downloads,
+		private Shelf $shelf,
 		private Settings $settings,
 		private IL10N $l,
 	) {
@@ -38,9 +40,16 @@ class Admin implements ISettings {
 			'obstacle' => $this->program->obstacle(),
 			'place' => $this->settings->defaultPlace(),
 			'sync' => $this->settings->sync(),
-			'space' => $this->audio->space(),
-			'used' => Util::humanFileSize($this->audio->used()),
+			'space' => $this->downloads->space(),
+			'used' => Util::humanFileSize($this->shelf->used()),
+			'unwanted' => $this->unwanted(),
 		], '');
+	}
+
+	/** How much is of recitations nobody has chosen, or ''. */
+	private function unwanted(): string {
+		$bytes = $this->downloads->clearable();
+		return $bytes > 0 ? Util::humanFileSize($bytes) : '';
 	}
 
 	public function getSection(): string {

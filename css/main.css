@@ -173,6 +173,32 @@
 	margin-inline-start: 10px !important;
 }
 
+.mihrab-albums li[hidden],
+.mihrab .mihrab-progress[hidden],
+.mihrab .mihrab-listen[hidden] {
+	display: none;
+}
+
+.mihrab #mihrab-filter {
+	width: min(360px, 100%);
+	margin: 12px 0 0;
+}
+
+.mihrab-state {
+	font-size: .92em;
+}
+
+.mihrab-state:empty {
+	display: none;
+}
+
+.mihrab .mihrab-progress {
+	width: 100%;
+	height: 6px;
+	margin: 4px 0 0;
+	accent-color: var(--color-primary-element);
+}
+
 .mihrab-albums + .mihrab-said {
 	margin-top: 14px;
 }

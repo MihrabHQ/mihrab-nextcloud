@@ -86,9 +86,9 @@ class Subsonic {
 			'getuser' => ['user' => $this->user($user)],
 			'getusers' => ['users' => ['user' => [$this->user($user)]]],
 			'getplayqueue' => ['playQueue' => ['username' => $user->getUID(), 'changed' => self::ADDED, 'changedBy' => '', 'entry' => []]],
-			'getscanstatus' => ['scanStatus' => ['scanning' => false, 'count' => 114 * count($all())]],
+			'getscanstatus' => ['scanStatus' => ['scanning' => false, 'count' => $this->count($all())]],
 			'getmusicfolders' => ['musicFolders' => ['musicFolder' => [['id' => 1, 'name' => 'Quran']]]],
-			'getgenres' => ['genres' => ['genre' => $all() === [] ? [] : [['songCount' => 114 * count($all()), 'albumCount' => count($all()), 'value' => 'Quran']]]],
+			'getgenres' => ['genres' => ['genre' => $all() === [] ? [] : [['songCount' => $this->count($all()), 'albumCount' => count($all()), 'value' => 'Quran']]]],
 			'getartists' => ['artists' => ['ignoredArticles' => '', 'index' => $this->index($all())]],
 			'getindexes' => ['indexes' => ['ignoredArticles' => '', 'lastModified' => strtotime(self::ADDED) * 1000, 'index' => $this->index($all())]],
 			'getartist' => ['artist' => $this->artistWithAlbums($all(), $id)],
@@ -122,6 +122,11 @@ class Subsonic {
 			$r ??= $one->reciterId === $bare ? $one : null;
 		}
 		return $r?->cover() ?? dirname(__DIR__, 2) . '/img/covers/mihrab.jpg';
+	}
+
+	/** @param array<string, Recitation> $all */
+	private function count(array $all): int {
+		return array_sum(array_map(fn (Recitation $r): int => count($r->numbers), $all));
 	}
 
 	private function number(array $sent, string $key, int $otherwise, int $most = PHP_INT_MAX): int {
@@ -183,7 +188,7 @@ class Subsonic {
 			'artist' => $r->reciter,
 			'artistId' => $artist['id'],
 			'coverArt' => 'cover-' . $r->id,
-			'songCount' => 114,
+			'songCount' => count($r->numbers),
 			'duration' => (int)round($r->seconds()),
 			'created' => self::ADDED,
 			'genre' => 'Quran',
@@ -217,7 +222,7 @@ class Subsonic {
 			'track' => $s->number,
 			'genre' => 'Quran',
 			'coverArt' => 'cover-' . $r->id,
-			'size' => Tag::length($s) + $s->bytes - $s->start,
+			'size' => Tag::length($s) + $s->bytes,
 			'contentType' => 'audio/mpeg',
 			'suffix' => 'mp3',
 			'duration' => (int)round($s->seconds),
@@ -242,8 +247,8 @@ class Subsonic {
 	private function songs(iterable $all, int $count, int $offset): array {
 		$songs = [];
 		foreach ($all as $r) {
-			for ($n = 1; $n <= 114 && count($songs) < $count; $n++) {
-				if ($offset-- <= 0) {
+			foreach ($r->numbers as $n) {
+				if ($offset-- <= 0 && count($songs) < $count) {
 					$songs[] = $this->song($r->surah($n));
 				}
 			}
@@ -255,7 +260,8 @@ class Subsonic {
 	private function random(array $all, array $sent): array {
 		$songs = [];
 		for ($i = $all === [] ? 0 : $this->number($sent, 'size', 10, 500); $i > 0; $i--) {
-			$songs[] = $this->song($all[array_rand($all)]->surah(random_int(1, 114)));
+			$r = $all[array_rand($all)];
+			$songs[] = $this->song($r->surah($r->numbers[array_rand($r->numbers)]));
 		}
 		return $songs;
 	}
@@ -304,11 +310,11 @@ class Subsonic {
 		$has = fn (string $in): bool => array_filter($words, fn (string $w): bool => !str_contains($in, $w)) === [];
 		$page = fn (array $list, string $of): array => array_slice(array_values($list), $this->number($sent, "{$of}Offset", 0), $this->number($sent, "{$of}Count", 20, 500));
 
-		$albums = array_filter($all, fn (Recitation $r): bool => $has($this->plain("$r->reciter $r->album $r->alsoReciter")));
+		$albums = array_filter($all, fn (Recitation $r): bool => $has($this->plain("$r->reciter $r->album $r->also")));
 		$songs = [];
 		foreach ($all as $r) {
-			$whose = $this->plain("$r->reciter $r->album $r->alsoReciter");
-			for ($n = 1; $n <= 114; $n++) {
+			$whose = $this->plain("$r->reciter $r->album $r->also");
+			foreach ($r->numbers as $n) {
 				$name = $this->plain($r->surahNames($n));
 				// "husary kahf" is one surah of his; "husary" alone is the reciter, and not all he recited.
 				if ($has($name) || (!$has($whose) && $has("$whose $name")) || $words === [(string)$n] || $words === [sprintf('%03d', $n)]) {
@@ -317,7 +323,7 @@ class Subsonic {
 			}
 		}
 		return [
-			'artist' => array_map(fn (array $theirs): array => $this->artist($theirs), $page(array_filter($this->reciters($all), fn (array $a): bool => $has($this->plain($a[0]->reciter . ' ' . $a[0]->alsoReciter))), 'artist')),
+			'artist' => array_map(fn (array $theirs): array => $this->artist($theirs), $page(array_filter($this->reciters($all), fn (array $a): bool => $has($this->plain($a[0]->reciter . ' ' . $a[0]->also))), 'artist')),
 			'album' => array_map(fn (Recitation $r): array => $folders ? $this->folder($r) : $this->album($r), $page($albums, 'album')),
 			'song' => array_map(fn (Surah $s): array => $this->song($s), $page($songs, 'song')),
 		];

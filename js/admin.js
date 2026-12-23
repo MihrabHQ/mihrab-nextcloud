@@ -60,5 +60,17 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 	document.getElementById('mihrab-sync')?.addEventListener('change', (event) => save(root.dataset.sync, { on: event.target.checked }))
 	document.getElementById('mihrab-space').addEventListener('change', (event) => save(root.dataset.space, { gigabytes: Number(event.target.value) }))
+	document.getElementById('mihrab-clear')?.addEventListener('click', async (event) => {
+		const button = event.target
+		button.disabled = true
+		try {
+			await window.MihrabAsk('DELETE', root.dataset.clear)
+			window.location.reload()
+		} catch (error) {
+			said.textContent = error.message
+			said.classList.add('mihrab-wrong')
+			button.disabled = false
+		}
+	})
 	window.MihrabPlace(root.querySelector('.mihrab-place'), (place) => save(root.dataset.place, { place }))
 })
