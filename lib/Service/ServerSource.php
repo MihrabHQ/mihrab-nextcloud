@@ -40,6 +40,10 @@ class ServerSource implements Source {
 		return $this->get('/api/places', ['q' => $query, 'limit' => $limit]);
 	}
 
+	public function quran(): array {
+		return $this->get('/api/quran', []);
+	}
+
 	public function hasOwnPlace(): bool {
 		return true;
 	}

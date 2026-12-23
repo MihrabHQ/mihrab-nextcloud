@@ -12,10 +12,19 @@ Short guide for anyone working in `MihrabHQ/mihrab-nextcloud`.
    config.php. It is started without a shell and without Nextcloud's own
    environment.
 4. **No analytics, no location lookup.** The network is used only for the
-   server's address, and for GitHub when an administrator asks for a download
-   or the weekly check.
-5. **Wording**: "matches the published timetable", never "official", "the
+   server's address, for a recording someone plays, and for GitHub when an
+   administrator asks for a download or the weekly check.
+5. **The music server is only read.** What would change something is refused
+   (`Subsonic::CHANGES`), what a player reports is not kept, and only what a
+   person has chosen is there for them. A key is stored hashed and encrypted,
+   and shown once.
+6. **The recitations are mihrab-cli's catalogue**: names, lengths, sizes. What
+   a player is told and the tag in the file are made from the same record. A
+   new recitation is added there, then given its cover with
+   `scripts/covers.py`.
+7. **Wording**: "matches the published timetable", never "official", "the
    only" or "the first". Mihrab is independent of every authority.
+   The app's name is *Mihrab*, in Arabic محراب, and nothing after it.
 
 - Straight to `main`; commits are authored by the maintainer alone, with no
   `Co-Authored-By`, session links or "Generated with …" lines.

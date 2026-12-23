@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// The server and the program give the app the same day, to the minute: scripts/same.php <nextcloud root> <server>
+// The server and the program give the app the same day, to the minute, and the same recitations: scripts/same.php <nextcloud root> <server>
 require $argv[1] . '/lib/base.php';
 \OCP\Server::get(\OCP\App\IAppManager::class)->loadApp('mihrab');
 $server = \OCP\Server::get(\OCA\Mihrab\Service\Times::class)->serverAt($argv[2]);
@@ -13,4 +13,25 @@ foreach ([['placeId' => 'sweden:stockholm'], ['placeId' => 'norway:NO0301', 'asr
 		fwrite(STDERR, 'not the same: ' . json_encode($where) . "\n");
 		exit(1);
 	}
+}
+
+$quran = $server->quran();
+if ($quran !== $program->quran() || count($quran['surahs']) !== 114 || $quran['recitations'] === []) {
+	fwrite(STDERR, "not the same: the recitations\n");
+	exit(1);
+}
+// Each has a cover of its own, and what a player is told adds up.
+$subsonic = \OCP\Server::get(\OCA\Mihrab\Service\Subsonic::class);
+$library = \OCP\Server::get(\OCA\Mihrab\Service\Library::class);
+foreach ($library->all('en') as $id => $r) {
+	if (basename($r->cover()) !== "$id.jpg") {
+		fwrite(STDERR, "no cover: $id (scripts/covers.py)\n");
+		exit(1);
+	}
+}
+$user = \OCP\Server::get(\OCP\IUserManager::class)->get('admin');
+$library->choose('admin', [$quran['recitations'][0]['id']]);
+if (count($subsonic->answer('search3', ['query' => '', 'songCount' => 500], $user)['searchResult3']['song']) !== 114) {
+	fwrite(STDERR, "a player does not see what was chosen\n");
+	exit(1);
 }

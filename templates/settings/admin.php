@@ -7,9 +7,9 @@ $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
 ?>
 <div class="section mihrab-section mihrab-form-page" id="mihrab-admin"
 	data-connect="<?php p($to('connect')); ?>" data-find="<?php p($to('find')); ?>" data-install="<?php p($to('install')); ?>"
-	data-place="<?php p($to('place')); ?>" data-sync="<?php p($to('sync')); ?>">
-	<h2><?php p($l->t('Prayer times')); ?></h2>
-	<p class="settings-hint"><?php p($l->t('The times come from mihrab-cli. It can be a server Nextcloud asks over the network, or a program on this machine.')); ?></p>
+	data-place="<?php p($to('place')); ?>" data-sync="<?php p($to('sync')); ?>" data-space="<?php p($to('space')); ?>">
+	<h2><?php p($l->t('Mihrab')); ?></h2>
+	<p class="settings-hint"><?php p($l->t('The prayer times and the list of recitations come from mihrab-cli. It can be a server Nextcloud asks over the network, or a program on this machine.')); ?></p>
 	<p class="mihrab-status <?php p($status['connected'] ? 'mihrab-on' : 'mihrab-off'); ?>" id="mihrab-status" role="status">
 		<?php if ($status['connected']) {
 			p($status['kind'] === 'server'
@@ -57,6 +57,18 @@ $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
 				<label for="mihrab-sync"><?php p($l->t('Check GitHub once a week for newer corrections and Hijri months (for the program only)')); ?></label>
 			</div>
 		<?php } ?>
+
+		<h3><?php p($l->t('Recitations')); ?></h3>
+		<p><?php p($l->t('A surah played in a music player is fetched from mp3quran.net and kept here, so that it comes from this server the next time. When the space is full, what was played longest ago goes first.')); ?></p>
+		<div>
+			<label for="mihrab-space"><?php p($l->t('Space for recordings')); ?></label>
+			<select id="mihrab-space">
+			<?php foreach ([0 => $l->t('Keep nothing'), 2 => '2 GB', 5 => '5 GB', 10 => '10 GB', 25 => '25 GB', 50 => '50 GB', -1 => $l->t('No limit')] as $gb => $name) { ?>
+				<option value="<?php p((string)$gb); ?>"<?php if ($_['space'] === $gb) { print_unescaped(' selected'); } ?>><?php p($name); ?></option>
+			<?php } ?>
+			</select>
+			<p class="settings-hint"><?php p($l->t('%s used now. One whole recitation is 1 to 3.5 GB.', [$_['used']])); ?></p>
+		</div>
 
 		<h3><?php p($l->t('City for everyone')); ?></h3>
 		<p><?php p($l->t('Shown to people who have not chosen their own.')); ?></p>

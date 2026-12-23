@@ -59,5 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 	document.getElementById('mihrab-sync')?.addEventListener('change', (event) => save(root.dataset.sync, { on: event.target.checked }))
+	document.getElementById('mihrab-space').addEventListener('change', (event) => save(root.dataset.space, { gigabytes: Number(event.target.value) }))
 	window.MihrabPlace(root.querySelector('.mihrab-place'), (place) => save(root.dataset.place, { place }))
 })

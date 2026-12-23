@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Mihrab\Settings;
 
 use OCA\Mihrab\AppInfo\Application;
+use OCA\Mihrab\Service\Audio;
 use OCA\Mihrab\Service\Connection;
 use OCA\Mihrab\Service\Program;
 use OCA\Mihrab\Service\Settings;
@@ -17,6 +18,7 @@ class Admin implements ISettings {
 	public function __construct(
 		private Connection $connection,
 		private Program $program,
+		private Audio $audio,
 		private Settings $settings,
 		private IL10N $l,
 	) {
@@ -36,6 +38,8 @@ class Admin implements ISettings {
 			'obstacle' => $this->program->obstacle(),
 			'place' => $this->settings->defaultPlace(),
 			'sync' => $this->settings->sync(),
+			'space' => $this->audio->space(),
+			'used' => Util::humanFileSize($this->audio->used()),
 		], '');
 	}
 

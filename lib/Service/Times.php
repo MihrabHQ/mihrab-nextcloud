@@ -86,7 +86,7 @@ class Times {
 		$place = $this->settings->userPlace($userId) ?? $this->settings->defaultPlace();
 		if ($place === null && !$this->source()->hasOwnPlace()) {
 			if ($this->program->path() === null) {
-				throw new MihrabException($this->l->t('Prayer times are not connected yet. An administrator does that under Administration settings, Prayer times.'), MihrabException::NOT_CONNECTED);
+				throw new MihrabException($this->l->t('Prayer times are not connected yet. An administrator does that under Administration settings, Mihrab.'), MihrabException::NOT_CONNECTED);
 			}
 			throw new MihrabException($this->l->t('Choose your city to see its prayer times.'), MihrabException::NO_PLACE);
 		}

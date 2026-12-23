@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Mihrab\Controller;
 
 use OCA\Mihrab\AppInfo\Application;
+use OCA\Mihrab\Service\Audio;
 use OCA\Mihrab\Service\Connection;
 use OCA\Mihrab\Service\MihrabException;
 use OCA\Mihrab\Service\Program;
@@ -22,6 +23,7 @@ class AdminController extends Controller {
 		private Connection $connection,
 		private Settings $settings,
 		private Program $program,
+		private Audio $audio,
 		private IL10N $l,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -54,6 +56,13 @@ class AdminController extends Controller {
 	public function place(?array $place = null): DataResponse {
 		return $this->answer(function () use ($place) {
 			$this->settings->setDefaultPlace($place);
+			return [];
+		});
+	}
+
+	public function space(int $gigabytes = 5): DataResponse {
+		return $this->answer(function () use ($gigabytes) {
+			$this->audio->setSpace($gigabytes);
 			return [];
 		});
 	}

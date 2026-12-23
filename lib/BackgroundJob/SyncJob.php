@@ -36,7 +36,7 @@ class SyncJob extends TimedJob {
 		try {
 			$this->program->run(['sync', '--all', '--json'], 300);
 		} catch (MihrabException $e) {
-			$this->logger->warning('The weekly check for newer prayer times corrections failed: ' . $e->getMessage(), ['app' => 'mihrab']);
+			$this->logger->warning('The weekly check for newer corrections failed: ' . $e->getMessage(), ['app' => 'mihrab']);
 		}
 	}
 }

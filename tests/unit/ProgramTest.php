@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Mihrab\Tests\Unit;
 
+use OCA\Mihrab\Service\Disk;
 use OCA\Mihrab\Service\MihrabException;
 use OCA\Mihrab\Service\Program;
 use OCP\Http\Client\IClient;
@@ -51,7 +52,7 @@ class ProgramTest extends TestCase {
 		$http->method('newClient')->willReturn($client);
 		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $s, $p = []) => vsprintf($s, (array)$p));
-		return new Program($config, $http, $l);
+		return new Program($config, new Disk($config), $http, $l);
 	}
 
 	private function script(string $body): void {

@@ -29,6 +29,216 @@
 	font-weight: bold;
 }
 
+.mihrab-tabs {
+	display: flex;
+	gap: 4px;
+}
+
+.mihrab-tabs a {
+	padding: 9px 16px;
+	border-radius: 999px;
+	font-weight: bold;
+	color: var(--color-text-maxcontrast);
+}
+
+.mihrab-tabs a:hover,
+.mihrab-tabs a:focus-visible {
+	background: var(--color-background-hover);
+	color: var(--color-main-text);
+}
+
+.mihrab-tabs a[aria-current] {
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+}
+
+.mihrab-title + .mihrab-date {
+	max-width: 42em;
+	margin-top: -10px;
+}
+
+.mihrab-card-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.mihrab-albums {
+	list-style: none;
+	margin: 14px 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+	gap: 18px 16px;
+}
+
+.mihrab-albums li {
+	position: relative;
+	min-width: 0;
+}
+
+.mihrab-albums label {
+	display: grid;
+	cursor: pointer;
+	line-height: 1.35;
+}
+
+.mihrab-albums img {
+	width: 100%;
+	height: auto;
+	border-radius: 14px;
+	margin-bottom: 8px;
+	/* A ring for what is chosen, with a gap of the page's own colour. */
+	outline: 3px solid transparent;
+	outline-offset: 2px;
+}
+
+.mihrab-albums input:checked ~ img {
+	outline-color: var(--color-primary-element);
+}
+
+.mihrab-albums input:focus-visible ~ img {
+	outline-color: var(--color-main-text);
+}
+
+.mihrab-albums input {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-start: 10px;
+	width: 24px !important;
+	height: 24px !important;
+	min-height: 0;
+	margin: 0 !important;
+	accent-color: var(--color-primary-element);
+	cursor: pointer;
+}
+
+.mihrab-album-name {
+	font-weight: bold;
+}
+
+.mihrab-albums .mihrab-date {
+	font-size: .92em;
+}
+
+.mihrab .mihrab-listen {
+	position: absolute;
+	inset-block-start: 8px;
+	inset-inline-end: 8px;
+	width: 44px;
+	height: 44px;
+	min-height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, .55) url('../img/play.svg') center / 22px no-repeat;
+}
+
+.mihrab .mihrab-listen:hover,
+.mihrab .mihrab-listen:focus-visible {
+	background-color: rgba(0, 0, 0, .8);
+}
+
+.mihrab .mihrab-listen[aria-pressed='true'] {
+	background-image: url('../img/stop.svg');
+}
+
+.mihrab .mihrab-listen.mihrab-waiting {
+	animation: mihrab-wait 1.2s ease-in-out infinite;
+}
+
+@keyframes mihrab-wait {
+	50% {
+		opacity: .5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mihrab .mihrab-listen.mihrab-waiting {
+		animation: none;
+		opacity: .6;
+	}
+}
+
+.mihrab code {
+	font-size: 1.05em;
+	overflow-wrap: anywhere;
+	user-select: all;
+}
+
+.mihrab button.mihrab-copy {
+	margin: 0 !important;
+	margin-inline-start: 10px !important;
+}
+
+.mihrab-albums + .mihrab-said {
+	margin-top: 14px;
+}
+
+.mihrab-new-key {
+	margin-top: 14px;
+}
+
+.mihrab-new-key label {
+	display: block;
+	font-weight: bold;
+	margin-bottom: 4px;
+}
+
+.mihrab-new-key div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.mihrab-new-key input {
+	flex: 1 1 220px;
+	margin: 0;
+}
+
+.mihrab-new-key div button:last-child {
+	margin: 0;
+}
+
+.mihrab-made {
+	border-inline-start: 4px solid var(--color-element-success, #2d7b41);
+	background: var(--color-background-dark);
+	border-radius: 12px;
+	padding: 12px 16px;
+	margin: 4px 0 12px;
+}
+
+.mihrab-made code {
+	font-size: 1.25em;
+}
+
+.mihrab-keys {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mihrab-keys li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 0;
+	border-top: 1px solid var(--color-border);
+}
+
+.mihrab-keys small {
+	display: block;
+	color: var(--color-text-maxcontrast);
+}
+
+.mihrab-keys li button:last-child {
+	flex: none;
+	margin: 0;
+}
+
 .mihrab-date {
 	color: var(--color-text-maxcontrast);
 }

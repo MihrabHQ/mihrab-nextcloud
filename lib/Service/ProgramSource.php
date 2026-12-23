@@ -26,6 +26,10 @@ class ProgramSource implements Source {
 		return $this->ask(['places', "--limit=$limit", '--json', '--', $query], false);
 	}
 
+	public function quran(): array {
+		return $this->ask(['quran', 'catalog'], false);
+	}
+
 	public function hasOwnPlace(): bool {
 		return false;
 	}

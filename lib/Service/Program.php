@@ -23,15 +23,14 @@ class Program {
 
 	public function __construct(
 		private IConfig $config,
+		private Disk $disk,
 		private IClientService $http,
 		private IL10N $l,
 	) {
 	}
 
-	/** The app's own directory on this machine's disk. Not IAppData: with object storage, that is not a disk. */
 	private function dir(): string {
-		$data = rtrim($this->config->getSystemValueString('datadirectory', \OC::$SERVERROOT . '/data'), '/');
-		return $data . '/appdata_' . $this->config->getSystemValueString('instanceid') . '/mihrab-cli';
+		return $this->disk->dir('mihrab-cli');
 	}
 
 	private function installedPath(): string {

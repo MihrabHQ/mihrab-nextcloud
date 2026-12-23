@@ -21,7 +21,7 @@ class Section implements IIconSection {
 	}
 
 	public function getName(): string {
-		return $this->l->t('Prayer times');
+		return $this->l->t('Mihrab');
 	}
 
 	public function getPriority(): int {

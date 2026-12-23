@@ -1,16 +1,18 @@
-# Mihrab Prayer Times for Nextcloud
+# Mihrab for Nextcloud
 
-Today's prayer times on your Nextcloud dashboard, and the month on a page of its own, for the city each person chooses.
+Prayer times for the city each person chooses, on the dashboard and on a page of their own, and the Quran in any music player, served by your own Nextcloud.
 
 ![The page with today's times](docs/img/page.png)
 
 The times come from [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), which matches the published timetables of 28 national and regional authorities to the minute, and says so when it cannot. Nextcloud 32 to 35.
 
+![Choosing recitations for a music player](docs/img/quran.png)
+
 > **Not released yet.** Until this app is in the Nextcloud app store and mihrab-cli has its first release, the container image and the download below do not exist; build mihrab-cli from its repository.
 
 ## Connect it
 
-The app needs mihrab-cli, and reaches it in one of two ways. Both give the same times. Choose one under **Administration settings → Prayer times**, or with `occ`.
+The app needs mihrab-cli, and reaches it in one of two ways. Both give the same times. Choose one under **Administration settings → Mihrab**, or with `occ`.
 
 | Your Nextcloud | Easiest way | Address |
 |---|---|---|
@@ -105,9 +107,25 @@ occ mihrab:status                      # what is answering
 
 Reminders and a calendar come from mihrab-cli itself: [Talk messages and calendar sync](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/homelab.md#3-nextcloud).
 
+## The Quran in a music player
+
+The app is a music server that speaks Subsonic, which many players do: Symfonium, DSub, Tempo, Substreamer, Amperfy, Feishin, Music Assistant and others.
+
+1. Open **Mihrab → Quran** and choose recitations. There are 14, by 12 reciters, in Hafs, Shu'bah, Warsh and Qalun.
+2. **Make a key** for the player. It is shown once.
+3. In the player, add a server of the kind Subsonic or OpenSubsonic, with the address and user name on the page, and the key as the password. A player that asks for an API key takes the same key alone.
+
+A reciter is an artist, a recitation an album, and a surah a track, numbered 1 to 114. Each has its cover, exact length and size, and the file itself carries the same tags, so a surah downloaded for a trip is named as it was on the server. Someone who uses Nextcloud in Arabic gets the names in Arabic. A search finds a surah in either language.
+
+- **It is only read.** A playlist, star, rating or queue sent by a player is refused, and nothing a player reports about what is played is kept. Playlists a player keeps on the device itself still work.
+- **A key opens only this.** It is not your Nextcloud password and does not open your files. Delete it on the same page, and its player stops working at once.
+- **Space.** A surah comes from its source the first time it is played, and is kept for the next. The administrator sets how much is kept, 5 GB unless changed; what was played longest ago goes first. One whole recitation is 1.2 to 3.4 GB.
+- Each player that is playing holds one PHP worker while the sound is sent, as a file download does.
+- Some players put the key in the address they ask, so it can end up in your web server's log. The key can be deleted at any time.
+
 ## Privacy
 
-Nothing is counted, reported or looked up. Nextcloud asks the server you name, with a person's city and never who they are; GitHub is asked only when an administrator presses **Download**, or turns on the weekly check.
+Nothing is counted, reported or looked up. Nextcloud asks the server you name, with a person's city and never who they are; GitHub is asked only when an administrator presses **Download**, or turns on the weekly check. Recordings are fetched from mp3quran.net by Nextcloud itself, so that site sees your server's address and which surah, and neither who listens nor their player.
 
 Mihrab is independent and not affiliated with any religious authority.
 

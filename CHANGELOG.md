@@ -6,5 +6,6 @@
 - Today's prayer times on the dashboard and on a page with the month, for the city each person chooses.
 - The page opens on a countdown to the next prayer, and to sunrise, Islamic midnight or the last third of the night when one of them comes first.
 - The times come from mihrab-cli, as a server (`mihrab serve`) or as a program on the same machine, which the app can download itself.
+- The Quran in music players: a server that speaks Subsonic, with the recitations each person chooses, a key for each player, covers and tags. It is only read.
 - `occ mihrab:status`, `mihrab:connect` and `mihrab:install`.
 - English, Swedish and Arabic.

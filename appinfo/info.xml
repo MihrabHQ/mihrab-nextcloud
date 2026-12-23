@@ -2,19 +2,24 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>mihrab</id>
-	<name>Mihrab Prayer Times</name>
-	<summary>Prayer times that match your local published timetable</summary>
-	<description><![CDATA[Today's prayer times on your dashboard, and the month on a page of its own, for the city each person chooses.
+	<name>Mihrab</name>
+	<name lang="sv">Mihrab</name>
+	<name lang="ar">محراب</name>
+	<summary>Prayer times on your dashboard, and the Quran in your music player</summary>
+	<summary lang="sv">Bönetider på översikten och Koranen i din musikspelare</summary>
+	<summary lang="ar">مواقيت الصلاة في لوحتك، والقرآن في مشغّل الموسيقى لديك</summary>
+	<description><![CDATA[Mihrab brings the prayers and the Quran to your Nextcloud.
 
-The times come from [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), which matches the published timetables of 28 national and regional authorities to the minute, and says so when it cannot. The app reaches it whichever way your Nextcloud is installed:
+**Prayer times.** Today's times on your dashboard, with a countdown to the next prayer, and the month on a page of its own, for the city each person chooses. They match the published timetables of 28 national and regional authorities to the minute, and it says so when it cannot.
 
-- **As a server** (`mihrab serve`) in a container beside Nextcloud or anywhere on your network.
-- **As a program** on the same machine, already there or put there by the app with one button.
+**The Quran in your music player.** Choose your reciters, make a key for each player, and listen in any app that speaks Subsonic: Symfonium, Tempo, Amperfy, Feishin, Music Assistant and others. Every surah has its right name, number, reciter, length and cover. Players can only listen: nothing can be changed from them.
 
-Nothing is sent anywhere else: no analytics, no location lookup.
+It stands on [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), as a server beside Nextcloud or as a program on the same machine, which the app can put there with one button.
+
+No ads, analytics or tracking. The recitations are from [mp3quran.net](https://mp3quran.net), fetched by your server and not by the player.
 
 Mihrab is independent and not affiliated with any religious authority.]]></description>
-	<version>0.1.0</version>
+	<version>0.2.0</version>
 	<licence>agpl</licence>
 	<author homepage="https://github.com/MihrabHQ">Hassan El Ghamri</author>
 	<namespace>Mihrab</namespace>
@@ -22,7 +27,7 @@ Mihrab is independent and not affiliated with any religious authority.]]></descr
 		<admin>https://github.com/MihrabHQ/mihrab-nextcloud/blob/main/README.md</admin>
 	</documentation>
 	<category>dashboard</category>
-	<category>organization</category>
+	<category>multimedia</category>
 	<website>https://github.com/MihrabHQ/mihrab-nextcloud</website>
 	<bugs>https://github.com/MihrabHQ/mihrab-nextcloud/issues</bugs>
 	<repository>https://github.com/MihrabHQ/mihrab-nextcloud.git</repository>
@@ -44,7 +49,7 @@ Mihrab is independent and not affiliated with any religious authority.]]></descr
 	</settings>
 	<navigations>
 		<navigation>
-			<name>Prayer times</name>
+			<name>Mihrab</name>
 			<route>mihrab.page.index</route>
 			<icon>app.svg</icon>
 			<order>80</order>

@@ -22,6 +22,9 @@ interface Source {
 
 	public function places(string $query, int $limit): array;
 
+	/** The recitations: `mihrab quran catalog`. */
+	public function quran(): array;
+
 	/** Whether it has a place of its own to answer for when none is given. */
 	public function hasOwnPlace(): bool;
 
