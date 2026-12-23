@@ -242,12 +242,12 @@ class Downloads {
 		try {
 			$names = [];
 			for ($i = 0; $i < $zip->numFiles; $i++) {
-				if (preg_match('#(?:^|/)' . sprintf('%03d', $number) . '(\d{3})\.mp3$#i', (string)$zip->getNameIndex($i), $m) === 1) {
-					$names[(int)$m[1]] = $i;
+				if (preg_match('#(?:^|/)' . sprintf('%03d', $number) . '(\d{3})\.mp3$#i', $name = (string)$zip->getNameIndex($i), $m) === 1) {
+					$names[(int)$m[1]] = $name;
 				}
 			}
 			for ($ayah = isset($names[0]) ? 0 : 1; $ayah <= $ayahs; $ayah++) {
-				$in = isset($names[$ayah]) ? $zip->getStreamIndex($names[$ayah]) : false;
+				$in = isset($names[$ayah]) ? $zip->getStream($names[$ayah]) : false;
 				if ($in === false) {
 					throw new MihrabException($this->l->t('Ayah %1$s of surah %2$s is not in what the source sent.', [(string)$ayah, (string)$number]), MihrabException::NOT_CONNECTED);
 				}
