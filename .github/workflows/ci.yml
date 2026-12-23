@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # release.yml, for the tag it publishes
+    inputs:
+      ref: { type: string, required: true }
   schedule:
     - cron: '23 4 * * 1' # Nextcloud and mihrab-cli change without us
 
@@ -30,6 +33,7 @@ jobs:
           submodules: recursive
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.ref }}
           path: apps/mihrab
       - uses: actions/checkout@v4
         with:
@@ -70,6 +74,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - run: sh scripts/package.sh
       - uses: actions/upload-artifact@v4
         with:

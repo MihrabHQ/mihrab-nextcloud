@@ -37,4 +37,6 @@ Short guide for anyone working in `MihrabHQ/mihrab-nextcloud`.
   `tests/unit/TranslationsTest.php` finds one that is missing.
 - Before you are done: `composer lint && composer test`, and look at the page,
   the widget and the settings in the oldest and newest Nextcloud supported.
-- A release to the Nextcloud app store only when the maintainer asks.
+- A release only when the maintainer asks: `node scripts/release.mjs <version>`,
+  once CI is green on `main`. It puts the package on GitHub; the Nextcloud app
+  store is a step of its own, and also only when asked.

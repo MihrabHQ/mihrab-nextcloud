@@ -1,0 +1,49 @@
+name: Release
+
+# scripts/release.mjs pushes the tag. Run by hand, it publishes a tag again.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to publish again, such as v0.1.0
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: The tag, the app's version and the changelog say the same
+        run: |
+          grep -q "<version>${TAG#v}</version>" appinfo/info.xml
+          awk -v v="${TAG#v}" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > notes.md
+          test -s notes.md
+      - run: |
+          sh scripts/package.sh
+          cd build && sha256sum mihrab.tar.gz > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          body_path: notes.md
+          files: |
+            build/mihrab.tar.gz
+            build/SHA256SUMS.txt
+          fail_on_unmatched_files: true

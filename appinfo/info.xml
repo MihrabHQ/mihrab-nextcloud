@@ -19,7 +19,7 @@ It stands on [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), as a server b
 No ads, analytics or tracking. The recitations are from [mp3quran.net](https://mp3quran.net) and [EveryAyah.com](https://everyayah.com), downloaded once by your server.
 
 Mihrab is independent and not affiliated with any religious authority.]]></description>
-	<version>0.2.0</version>
+	<version>0.1.0</version>
 	<licence>agpl</licence>
 	<author homepage="https://github.com/MihrabHQ">Hassan El Ghamri</author>
 	<namespace>Mihrab</namespace>

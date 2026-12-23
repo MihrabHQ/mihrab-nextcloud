@@ -8,7 +8,16 @@ The times come from [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), which 
 
 ![Choosing recitations for a music player](docs/img/quran.png)
 
-> **Not released yet.** Until this app is in the Nextcloud app store and mihrab-cli has its first release, the container image and the download below do not exist; build mihrab-cli from its repository.
+## Install it
+
+It is not in the Nextcloud app store yet. Take `mihrab.tar.gz` from the [latest release](https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest), unpack it into Nextcloud's `custom_apps` folder (`apps`, where there is no such folder), and enable **Mihrab** under **Apps**, or with `occ app:enable mihrab`:
+
+```sh
+cd /var/www/html/custom_apps
+curl -fsSL https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest/download/mihrab.tar.gz | tar -xz
+```
+
+The files should belong to the user the web server runs as, such as `www-data`. To update, do the same again.
 
 ## Connect it
 
@@ -18,7 +27,7 @@ The app needs mihrab-cli, and reaches it in one of two ways. Both give the same 
 |---|---|---|
 | **Docker Compose** (the `nextcloud` image, LinuxServer and others) | A server in the same Compose file | `http://mihrab:3847` |
 | **All-in-One** | A server on the `nextcloud-aio` network | `http://mihrab:3847` |
-| **HexOS** | The Mihrab app for HexOS, and **Connect to Mihrab** on Nextcloud's page there | filled in for you |
+| **HexOS** | The Mihrab app for HexOS, then **Look for it** | found for you |
 | **TrueNAS, Unraid, Synology, CasaOS** | A server as an app or container of its own, with its port open | `http://<the machine's address>:3847` |
 | **Kubernetes** | A server as a Deployment with a Service | `http://mihrab.<namespace>:3847` |
 | **Snap** | A server on the same machine | `http://127.0.0.1:3847` |
@@ -61,7 +70,7 @@ docker run -d --name mihrab --network nextcloud-aio --restart unless-stopped --r
 <details><summary><b>HexOS</b></summary>
 
 1. Install **Mihrab** from the apps: until it is in the HexOS catalogue, **Custom Install** in Expert Mode, with [this script](https://github.com/MihrabHQ/mihrab-cli/blob/main/hexos/mihrab.json).
-2. Open Nextcloud's page in HexOS, **Connections → Connect to Mihrab**. It installs this app in Nextcloud and gives it Mihrab's address. On a HexOS that does not offer it yet: install the app in Nextcloud, and press **Look for it** in its settings.
+2. [Install this app](#install-it) in Nextcloud, and press **Look for it** in its settings.
 
 The recitations people choose are kept in Nextcloud's data folder, so in the location you have for large application data. HexOS sets up Nextcloud's background jobs itself, and they go on with the downloads.
 </details>
