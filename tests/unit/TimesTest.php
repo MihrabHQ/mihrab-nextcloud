@@ -155,6 +155,22 @@ class TimesTest extends TestCase {
 		$this->assertStringStartsWith('Fajr', $rows[1]);
 	}
 
+	public function testCountsToThePrayerAndToWhatComesBeforeIt(): void {
+		$mark = fn (string $key, string $kind = 'prayer') => ['key' => $key, 'kind' => $kind, 'date' => '2026-12-23', 'printed' => '01:00', 'iso' => "at $key"];
+		$times = $this->times();
+		$see = function (?string $from, array $upcoming) use ($times, $mark): ?array {
+			$c = $times->countdown(['previous' => $from === null ? null : $mark($from), 'upcoming' => $upcoming], '24h');
+			return $c === null ? null : [$c['phase'], $c['prayer']['key'], array_column($c['marks'], 'key')];
+		};
+		$sunrise = $mark('sunrise', 'mark');
+		$this->assertSame(['dawn', 'dhuhr', ['sunrise']], $see('fajr', [$sunrise, $mark('dhuhr'), $mark('asr')]));
+		$this->assertSame(['day', 'dhuhr', []], $see('fajr', [$mark('dhuhr'), $mark('asr')]));
+		$this->assertSame(['afternoon', 'maghrib', []], $see('asr', [$mark('maghrib')]));
+		$this->assertSame(['dusk', 'isha', []], $see('maghrib', [$mark('isha')]));
+		$this->assertSame(['night', 'fajr', ['midnight', 'lastThird']], $see('isha', [$mark('midnight', 'mark'), $mark('lastThird', 'mark'), $mark('fajr'), $sunrise]));
+		$this->assertNull($see(null, []), 'where the sun does not set there is nothing to count to');
+	}
+
 	public function testWritesATimeAsTheReaderReadsIt(): void {
 		$plain = fn (string $t) => str_replace(["\u{2068}", "\u{2069}"], '', Times::shown($t, '12h'));
 		$this->assertSame(['12:05 AM', '12:30 PM', '1:05 PM', '11:59 AM'], array_map($plain, ['00:05', '12:30', '13:05', '11:59']));

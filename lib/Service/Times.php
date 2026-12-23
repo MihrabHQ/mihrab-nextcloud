@@ -122,6 +122,43 @@ class Times {
 		}
 	}
 
+	/**
+	 * What the top of the page counts down to: the next prayer, and the times
+	 * that are not prayers (sunrise, the night's middle and last third) that
+	 * come before it. The page moves on through them by itself.
+	 *
+	 * @return ?array{from: ?array, prayer: array, marks: list<array>, phase: string}
+	 */
+	public function countdown(array $day, string $clock): ?array {
+		$upcoming = $day['upcoming'] ?? [];
+		$marks = [];
+		$prayer = null;
+		foreach ($upcoming as $mark) {
+			if ($mark['kind'] === 'prayer') {
+				$prayer = $mark;
+				break;
+			}
+			$marks[] = $mark;
+		}
+		if ($prayer === null) {
+			return null;
+		}
+		$shown = fn (array $m): array => ['label' => $this->label($m['key']), 'time' => self::shown($m['printed'], $clock), 'iso' => $m['iso'], 'key' => $m['key']];
+		$from = $day['previous'] ?? null;
+		return [
+			'from' => $from === null ? null : $shown($from),
+			'prayer' => $shown($prayer),
+			'marks' => array_map($shown, $marks),
+			'phase' => match ($from['key'] ?? 'isha') {
+				'fajr' => $marks !== [] ? 'dawn' : 'day',
+				'dhuhr' => 'day',
+				'asr' => 'afternoon',
+				'maghrib' => 'dusk',
+				default => 'night',
+			},
+		];
+	}
+
 	/** '14:56' as the reader reads it. */
 	public static function shown(string $hhmm, string $clock): string {
 		if ($clock !== '12h' || preg_match('/^(\d\d):(\d\d)$/', $hhmm, $m) !== 1) {
@@ -140,6 +177,8 @@ class Times {
 			'asr' => $this->l->t('Asr'),
 			'maghrib' => $this->l->t('Maghrib'),
 			'isha' => $this->l->t('Isha'),
+			'midnight' => $this->l->t('Islamic midnight'),
+			'lastThird' => $this->l->t('Last third of the night'),
 			default => $prayer,
 		};
 	}

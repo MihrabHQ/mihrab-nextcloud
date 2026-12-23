@@ -12,6 +12,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDateTimeFormatter;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -24,6 +25,7 @@ class PageController extends Controller {
 		IRequest $request,
 		private Times $times,
 		private Settings $settings,
+		private ITimeFactory $time,
 		private IDateTimeFormatter $dates,
 		private IGroupManager $groups,
 		private IURLGenerator $url,
@@ -42,6 +44,8 @@ class PageController extends Controller {
 			'day' => null,
 			'month' => null,
 			'error' => null,
+			'countdown' => null,
+			'now' => $this->time->getTime(),
 			'mendUrl' => null,
 			'choices' => $this->settings->userChoices($user),
 			'place' => $this->settings->userPlace($user),
@@ -50,6 +54,7 @@ class PageController extends Controller {
 		];
 		try {
 			$params['day'] = $this->times->today($user);
+			$params['countdown'] = $this->times->countdown($params['day'], $params['choices']['clock']);
 			$shown = $month !== '' ? $month : substr($params['day']['date'], 0, 7);
 			$params['month'] = $this->times->month($user, $shown);
 			$params['shown'] = $shown;
@@ -69,9 +74,10 @@ class PageController extends Controller {
 	private function date(string $iso, string $format): string {
 		$utc = new \DateTimeZone('UTC');
 		$at = new \DateTime($iso . ' 12:00', $utc);
-		if ($format === 'month') {
-			$f = !class_exists(\IntlDateFormatter::class) ? null : \IntlDateFormatter::create($this->l->getLocaleCode(), \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $utc, null, 'LLLL y');
-			return ($f ? $f->format($at) : false) ?: substr($iso, 0, 7);
+		$pattern = ['month' => 'LLLL y', 'day' => 'EEE d'][$format] ?? null;
+		if ($pattern !== null) {
+			$f = !class_exists(\IntlDateFormatter::class) ? null : \IntlDateFormatter::create($this->l->getLocaleCode(), \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $utc, null, $pattern);
+			return ($f ? $f->format($at) : false) ?: ($format === 'month' ? substr($iso, 0, 7) : substr($iso, 8));
 		}
 		return (string)$this->dates->formatDate($at, $format, $utc);
 	}
