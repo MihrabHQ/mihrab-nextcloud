@@ -21,102 +21,23 @@ The files should belong to the user the web server runs as, such as `www-data`. 
 
 ## Connect it
 
-The app needs mihrab-cli, and reaches it in one of two ways. Both give the same times. Choose one under **Administration settings → Mihrab**, or with `occ`.
+The app needs [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), and reaches it in one of two ways. Both give the same times. Under **Administration settings → Mihrab**:
 
-mihrab-cli's [install guide](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/install.md) has the steps for each kind of server, menu by menu.
+- **A server** beside Nextcloud: start it, and press **Look for it**.
+- **A program** on Nextcloud's own machine: press **Download and use it**.
 
 | Your Nextcloud | Easiest way | Address |
 |---|---|---|
 | **Docker Compose** (the `nextcloud` image, LinuxServer and others) | A server in the same Compose file | `http://mihrab:3847` |
 | **All-in-One** | A server on the `nextcloud-aio` network | `http://mihrab:3847` |
-| **HexOS** | The Mihrab app for HexOS, then **Look for it** | found for you |
-| **TrueNAS, Unraid, Synology, CasaOS** | A server as an app or container of its own, with its port open | `http://<the machine's address>:3847` |
+| **HexOS, TrueNAS, Unraid, Synology, CasaOS** | A server as an app or container of its own, with its port open | `http://<the machine's address>:3847` |
 | **Kubernetes** | A server as a Deployment with a Service | `http://mihrab.<namespace>:3847` |
 | **Snap** | A server on the same machine | `http://127.0.0.1:3847` |
-| **Directly on Linux** (Apache or nginx, NextcloudPi, a VM) | The program: **Download and use it** | none needed |
+| **Directly on Linux** (Apache or nginx, NextcloudPi, a VM) | The program | none needed |
 | **Web hosting without a terminal** | The program, if the host lets PHP start programs; otherwise a server elsewhere | |
 
-The download works in containers too, and is kept in Nextcloud's data directory, so it survives an update of the container.
-
-### A server
-
-<details open><summary><b>Docker Compose</b></summary>
-
-Add this beside your `nextcloud` service, then press **Look for it**:
-
-```yaml
-  mihrab:
-    image: ghcr.io/mihrabhq/mihrab-cli:latest
-    restart: unless-stopped
-    read_only: true
-    command: ["serve", "--host", "0.0.0.0"]
-    environment:
-      MIHRAB_CITY: Stockholm   # optional: for people who have not chosen a city
-      # MIHRAB_COUNTRY: SE     # where several cities share the name
-      # MIHRAB_AUTO_SYNC: "1"  # weekly check for newer corrections
-    volumes:
-      - mihrab_cache:/home/node/.cache/mihrab
-```
-
-and `mihrab_cache:` under `volumes:`. It needs no open port: Nextcloud reaches it inside the Compose network.
-</details>
-
-<details><summary><b>Nextcloud All-in-One</b></summary>
-
-```sh
-docker run -d --name mihrab --network nextcloud-aio --restart unless-stopped --read-only \
-  -e MIHRAB_CITY=Stockholm ghcr.io/mihrabhq/mihrab-cli serve --host 0.0.0.0
-```
-</details>
-
-<details><summary><b>HexOS</b></summary>
-
-1. Install **Mihrab** from HexOS's apps, once it is [in its catalogue](https://github.com/eshtek/hexos-app-catalog/pull/318). Until then, [through TrueNAS](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/install.md#hexos), which HexOS runs on.
-2. [Install this app](#install-it) in Nextcloud, and press **Look for it** in its settings.
-
-The recitations people choose are kept in Nextcloud's data folder, so in the location you have for large application data. HexOS sets up Nextcloud's background jobs itself, and they go on with the downloads.
-</details>
-
-<details><summary><b>TrueNAS and other home servers</b></summary>
-
-Add a custom app from Compose YAML ([the steps](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/install.md#the-server)). Apps there are on networks of their own, so open the port. **Look for it** finds it there, and the address is the machine's own:
-
-```yaml
-services:
-  mihrab:
-    image: ghcr.io/mihrabhq/mihrab-cli:latest
-    restart: unless-stopped
-    command: ["serve", "--host", "0.0.0.0"]
-    ports:
-      - "3847:3847"
-```
-</details>
-
-<details><summary><b>Without Docker</b></summary>
-
-`mihrab serve --city Stockholm` answers on `127.0.0.1:3847`. For Nextcloud on another machine: `--host 0.0.0.0`.
-</details>
-
-### A program
-
-**Download and use it** fetches the program for this machine from mihrab-cli's releases, holds it to the release's checksum and sees that it runs. A `mihrab` already in `/usr/local/bin`, `/usr/bin`, `/opt/mihrab`, `/opt/homebrew/bin` or `/snap/bin` is found by itself. For one elsewhere, say where in `config/config.php` (this cannot be set from a web page):
-
-```php
-'mihrab_program' => '/srv/tools/mihrab',
-```
-
-A server without the internet can take the download from a mirror of the release's files: `'mihrab_release_url' => 'https://mirror.example/mihrab'`.
-
-### With `occ`
-
-```sh
-occ mihrab:connect                     # look for a server at the usual addresses
-occ mihrab:connect http://mihrab:3847  # use this one
-occ mihrab:install                     # download the program, or update it, and use it
-occ mihrab:connect --program           # use the program instead of a server
-occ mihrab:status                      # what is answering
-occ mihrab:download                    # download the chosen recitations now
-```
+- **[Connect the app to mihrab-cli](docs/connect.md)**: both ways step by step, `occ`, and what to do when it does not connect.
+- **[Install a server](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/install.md#the-server)**: menu by menu for each of these.
 
 ## For each person
 
