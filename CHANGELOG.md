@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0 (2026-12-23)
+
 ### Added
 - Today's prayer times on the dashboard and on a page with the month, for the city each person chooses.
 - The page opens on a countdown to the next prayer, and to sunrise, Islamic midnight or the last third of the night when one of them comes first.
