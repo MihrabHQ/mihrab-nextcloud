@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>mihrab</id>
+	<name>Mihrab Prayer Times</name>
+	<summary>Prayer times that match your local published timetable</summary>
+	<description><![CDATA[Today's prayer times on your dashboard, and the month on a page of its own, for the city each person chooses.
+
+The times come from [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), which matches the published timetables of 28 national and regional authorities to the minute, and says so when it cannot. The app reaches it whichever way your Nextcloud is installed:
+
+- **As a server** (`mihrab serve`) in a container beside Nextcloud or anywhere on your network.
+- **As a program** on the same machine, already there or put there by the app with one button.
+
+Nothing is sent anywhere else: no analytics, no location lookup.
+
+Mihrab is independent and not affiliated with any religious authority.]]></description>
+	<version>0.1.0</version>
+	<licence>agpl</licence>
+	<author homepage="https://github.com/MihrabHQ">Hassan El Ghamri</author>
+	<namespace>Mihrab</namespace>
+	<documentation>
+		<admin>https://github.com/MihrabHQ/mihrab-nextcloud/blob/main/README.md</admin>
+	</documentation>
+	<category>dashboard</category>
+	<category>organization</category>
+	<website>https://github.com/MihrabHQ/mihrab-nextcloud</website>
+	<bugs>https://github.com/MihrabHQ/mihrab-nextcloud/issues</bugs>
+	<repository>https://github.com/MihrabHQ/mihrab-nextcloud.git</repository>
+	<dependencies>
+		<php min-version="8.1"/>
+		<nextcloud min-version="32" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\Mihrab\BackgroundJob\SyncJob</job>
+	</background-jobs>
+	<commands>
+		<command>OCA\Mihrab\Command\Status</command>
+		<command>OCA\Mihrab\Command\Connect</command>
+		<command>OCA\Mihrab\Command\Install</command>
+	</commands>
+	<settings>
+		<admin>OCA\Mihrab\Settings\Admin</admin>
+		<admin-section>OCA\Mihrab\Settings\Section</admin-section>
+	</settings>
+	<navigations>
+		<navigation>
+			<name>Prayer times</name>
+			<route>mihrab.page.index</route>
+			<icon>app.svg</icon>
+			<order>80</order>
+		</navigation>
+	</navigations>
+</info>

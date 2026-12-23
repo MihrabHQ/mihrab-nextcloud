@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 4 * * 1' # Nextcloud and mihrab-cli change without us
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name != 'schedule' || github.repository == 'MihrabHQ/mihrab-nextcloud'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { server: stable32, php: '8.1' }
+          - { server: stable33, php: '8.2' }
+          - { server: stable34, php: '8.3' }
+          - { server: stable35, php: '8.4' }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: nextcloud/server
+          ref: ${{ matrix.server }}
+          submodules: recursive
+      - uses: actions/checkout@v4
+        with:
+          path: apps/mihrab
+      - uses: actions/checkout@v4
+        with:
+          repository: MihrabHQ/mihrab-cli
+          path: mihrab-cli
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, intl, sqlite, pdo_sqlite, zip, curl, mbstring
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: mihrab-cli, as a program and as a server
+        working-directory: mihrab-cli
+        run: |
+          npm ci && npm run build
+          node bin/mihrab.js serve --city Stockholm > /tmp/serve.log 2>&1 &
+          # `node` beside it, as npm puts them.
+          mkdir /tmp/bin && ln -s "$(command -v node)" /tmp/bin/node
+          printf '#!/bin/sh\nexec node %s/bin/mihrab.js "$@"\n' "$PWD" > /tmp/bin/mihrab && chmod +x /tmp/bin/mihrab
+      - name: Nextcloud
+        run: |
+          php occ maintenance:install --database sqlite --admin-user admin --admin-pass "$(openssl rand -hex 16)"
+          php occ app:enable mihrab
+      - working-directory: apps/mihrab
+        run: |
+          composer install --no-interaction --no-progress
+          composer lint
+          composer test
+          sh scripts/integration.sh "$GITHUB_WORKSPACE" /tmp/bin/mihrab http://127.0.0.1:3847
+      - name: The app's files against the store's schema
+        run: |
+          curl -fsSL https://apps.nextcloud.com/schema/apps/info.xsd -o /tmp/info.xsd
+          php -r '$d = new DOMDocument(); $d->load("apps/mihrab/appinfo/info.xml"); exit($d->schemaValidate("/tmp/info.xsd") ? 0 : 1);'
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mihrab-nextcloud
+          path: build/mihrab.tar.gz
+          if-no-files-found: error
