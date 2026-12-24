@@ -10,7 +10,7 @@ Once, by the maintainer:
    mkdir -p ~/.nextcloud/certificates && cd ~/.nextcloud/certificates
    openssl req -nodes -newkey rsa:4096 -keyout mihrab.key -out mihrab.csr -subj "/CN=mihrab"
    ```
-2. **A certificate.** Sign in at [apps.nextcloud.com](https://apps.nextcloud.com) and [submit the app](https://apps.nextcloud.com/developer/apps/submit), with what is in `mihrab.csr` and a link to this repository. The store opens a request on [app-certificate-requests](https://github.com/nextcloud/app-certificate-requests) for you to follow. Nextcloud answers there with `mihrab.crt`; save it beside the key.
+2. **A certificate.** Sign in at [apps.nextcloud.com](https://apps.nextcloud.com) and [submit the app](https://apps.nextcloud.com/developer/apps/submit), with what is in `mihrab.csr` and a link to this repository. Press the last button yourself: the store signs the request off in your name, with your account's email address, which anyone can then see on GitHub, and Nextcloud lets only a person do that. The store opens a request on [app-certificate-requests](https://github.com/nextcloud/app-certificate-requests) for you to follow. Nextcloud answers there with `mihrab.crt`; save it beside the key.
 3. **The name.** [Register the app](https://apps.nextcloud.com/developer/apps/new), with the certificate and this signature:
 
    ```sh
