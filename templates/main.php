@@ -21,6 +21,9 @@ $passed = fn (string $iso): bool => strtotime($iso) <= $now;
 <div id="app-content" class="mihrab-page">
 <div class="mihrab">
 <?php print_unescaped($this->inc('tabs', ['l' => $l, 'here' => 'page'])); ?>
+<?php if ($_['newApp'] !== null) { ?>
+	<p class="mihrab-new"><a href="<?php p($_['settingsUrl']); ?>"><?php p($l->t('Mihrab %s is out. Update it in the settings.', [$_['newApp']])); ?></a></p>
+<?php } ?>
 <?php if ($_['error'] !== null) { ?>
 	<h2><?php p($l->t('Prayer times')); ?></h2>
 	<div class="mihrab-notice" role="status">

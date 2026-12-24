@@ -27,6 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      APP_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+      STORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,8 +39,29 @@ jobs:
           grep -q "<version>${TAG#v}</version>" appinfo/info.xml
           awk -v v="${TAG#v}" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > notes.md
           test -s notes.md
-      - run: |
+      # From here on only with the app store's key: docs/store.md
+      - uses: actions/checkout@v4
+        if: env.APP_KEY != ''
+        with:
+          repository: nextcloud/server
+          ref: stable35
+          submodules: recursive
+          path: server
+      - uses: shivammathur/setup-php@v2
+        if: env.APP_KEY != ''
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, sqlite, pdo_sqlite, zip, curl, mbstring
+          coverage: none
+      - name: The package, signed where there is a key
+        run: |
+          if [ -n "$APP_KEY" ]; then
+            printf '%s\n' "$APP_KEY" > "$RUNNER_TEMP/mihrab.key"
+            curl -fsSL -o "$RUNNER_TEMP/mihrab.crt" https://raw.githubusercontent.com/nextcloud/app-certificate-requests/master/mihrab/mihrab.crt
+            export SIGN="php $PWD/server/occ integrity:sign-app --privateKey=$RUNNER_TEMP/mihrab.key --certificate=$RUNNER_TEMP/mihrab.crt"
+          fi
           sh scripts/package.sh
+          if [ -n "$APP_KEY" ]; then tar -tzf build/mihrab.tar.gz mihrab/appinfo/signature.json; fi
           cd build && sha256sum mihrab.tar.gz > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
@@ -47,3 +71,10 @@ jobs:
             build/mihrab.tar.gz
             build/SHA256SUMS.txt
           fail_on_unmatched_files: true
+      - name: Nextcloud's app store
+        if: env.APP_KEY != '' && env.STORE_TOKEN != ''
+        run: |
+          signature=$(openssl dgst -sha512 -sign "$RUNNER_TEMP/mihrab.key" build/mihrab.tar.gz | openssl base64 -A)
+          curl -fsS --retry 3 https://apps.nextcloud.com/api/v1/apps/releases \
+            -H "Authorization: Token $STORE_TOKEN" -H 'Content-Type: application/json' \
+            -d "{\"download\": \"https://github.com/MihrabHQ/mihrab-nextcloud/releases/download/$TAG/mihrab.tar.gz\", \"signature\": \"$signature\", \"nightly\": false}"

@@ -7,7 +7,7 @@ The Mihrab app shows what [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli) t
 | What it is | mihrab-cli running by itself (`mihrab serve`), which Nextcloud asks over the network | mihrab-cli as a file on Nextcloud's own machine, which Nextcloud starts when it needs it |
 | Best for | Nextcloud in a container: Docker, All-in-One, HexOS, TrueNAS, Unraid, Synology, Kubernetes | Nextcloud directly on Linux, or where you cannot start another container |
 | You do | Start it, then press **Look for it** | Press **Download and use it** |
-| Newer versions | Update the container | Press **Update it** |
+| Newer versions | [Update the container](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/install.md#update) | Press **Update**, or let it keep itself up to date |
 | Also gives you | A page, a calendar and times for other apps | |
 
 Both give the same times, the same cities and the same recitations. You can go from one to the other at any time, and nobody's choices are lost.
@@ -86,7 +86,7 @@ docker run -d --name mihrab --network <that network> --restart unless-stopped --
 
 ## Connect to a program
 
-**Let the app fetch it.** Press **Download and use it**. The app downloads the right one for the machine (about 160 MB) from [mihrab-cli's releases](https://github.com/MihrabHQ/mihrab-cli/releases), holds it to the release's checksum, sees that it runs, and connects. It is kept in Nextcloud's data directory, so it is still there after Nextcloud's container is updated. **Update it** does the same again with the newest release.
+**Let the app fetch it.** Press **Download and use it**. The app downloads the right one for the machine (about 160 MB) from [mihrab-cli's releases](https://github.com/MihrabHQ/mihrab-cli/releases), holds it to the release's checksum, sees that it runs, and connects. It is kept in Nextcloud's data directory, so it is still there after Nextcloud's container is updated. **Update**, at the top of the settings, does the same again when there is a newer one.
 
 **Use one that is there already.** A `mihrab` in `/usr/local/bin`, `/usr/bin`, `/opt/mihrab`, `/opt/homebrew/bin` or `/snap/bin` is found by itself, and used when no server is set. For one anywhere else, name it in `config/config.php`; for safety this cannot be set from a web page:
 
@@ -111,7 +111,8 @@ It cannot be used on 32-bit machines, or where the host does not let PHP start p
 | `occ mihrab:status` | what is connected, and whether it answers |
 | `occ mihrab:connect` | the same as **Look for it** |
 | `occ mihrab:connect http://mihrab:3847` | use this server |
-| `occ mihrab:install` | the same as **Download and use it**, or **Update it** |
+| `occ mihrab:install` | the same as **Download and use it** |
+| `occ mihrab:update` | the same as **Update**: the app, and the program it keeps. `--check` only looks |
 | `occ mihrab:connect --program` | use the program instead of a server |
 
 They end with an error when it is not connected, so a script can tell. How `occ` is run depends on the Nextcloud:
@@ -136,7 +137,7 @@ Everyone chooses their own city. For those who have not, the times are for **Cit
 Corrections and Hijri months published after a version came out are fetched only if you ask for it:
 
 - **With a server**, on the server: `MIHRAB_AUTO_SYNC=1`.
-- **With the program**: the box **Check GitHub once a week** in the settings.
+- **With the program**: the box **Look on GitHub once a week** in the settings, which also updates the program itself.
 
 ## When it does not connect
 
@@ -163,7 +164,7 @@ Another program uses that address, or a proxy in front of Mihrab shows a sign-in
 ```
 
 **Mihrab gave an answer this app does not understand. One of the two is probably too old.**
-Update both the app and mihrab-cli.
+Update both: **Update** in the settings, and the server [where it runs](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/install.md#update).
 
 **PHP is not allowed to start programs here (proc_open is disabled).**
 Your host does not allow the program. Use a server.

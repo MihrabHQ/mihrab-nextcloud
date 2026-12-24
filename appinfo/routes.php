@@ -20,6 +20,8 @@ return ['routes' => [
 	['name' => 'admin#connect', 'url' => '/admin/connection', 'verb' => 'PUT'],
 	['name' => 'admin#find', 'url' => '/admin/find', 'verb' => 'POST'],
 	['name' => 'admin#install', 'url' => '/admin/install', 'verb' => 'POST'],
+	['name' => 'admin#look', 'url' => '/admin/look', 'verb' => 'POST'],
+	['name' => 'admin#update', 'url' => '/admin/update', 'verb' => 'POST'],
 	['name' => 'admin#place', 'url' => '/admin/place', 'verb' => 'PUT'],
 	['name' => 'admin#sync', 'url' => '/admin/sync', 'verb' => 'PUT'],
 ]];

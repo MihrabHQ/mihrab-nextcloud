@@ -4,9 +4,23 @@ $l = $_['l'];
 $status = $_['status'];
 $url = \OC::$server->get(\OCP\IURLGenerator::class);
 $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
+$updatesApp = $_['newApp'] !== null && $_['fixed'] === null;
+$updatesProgram = $_['newMihrab'] !== null && $_['server'] === '' && $_['installed'] && !$_['mirrored'];
+$says = function (?string $newer, bool $asked) use ($l, $_): void {
+	if ($newer !== null) {
+		print_unescaped(' <strong class="mihrab-newer">');
+		p($l->t('%s is out', [$newer]));
+		print_unescaped('</strong>');
+	} elseif ($asked && $_['looked']) {
+		print_unescaped(' <span>');
+		p($l->t('the newest'));
+		print_unescaped('</span>');
+	}
+};
 ?>
 <div class="section mihrab-section mihrab-form-page" id="mihrab-admin"
 	data-connect="<?php p($to('connect')); ?>" data-find="<?php p($to('find')); ?>" data-install="<?php p($to('install')); ?>"
+	data-look="<?php p($to('look')); ?>" data-update="<?php p($to('update')); ?>"
 	data-place="<?php p($to('place')); ?>" data-sync="<?php p($to('sync')); ?>" data-space="<?php p($to('space')); ?>" data-clear="<?php p($to('clear')); ?>">
 	<h2><?php p($l->t('Mihrab')); ?></h2>
 	<p class="settings-hint"><?php p($l->t('The prayer times and the list of recitations come from mihrab-cli. It can be a server Nextcloud asks over the network, or a program on this machine.')); ?></p>
@@ -19,6 +33,36 @@ $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
 			p($status['error']);
 		} ?>
 	</p>
+
+	<div class="mihrab-form" id="mihrab-updates">
+		<h3><?php p($l->t('Updates')); ?></h3>
+		<dl class="mihrab-versions">
+			<dt><?php p($l->t('This app')); ?></dt>
+			<dd><?php p($_['app']); $says($_['newApp'], !$_['stored']); ?></dd>
+			<?php if ($status['connected']) { ?>
+				<dt><?php p($status['kind'] === 'server' ? $l->t('The server') : $l->t('The program')); ?></dt>
+				<dd><?php p($status['version']); $says($_['newMihrab'], !$_['mirrored']); ?></dd>
+			<?php } ?>
+		</dl>
+		<?php if ($_['newMihrab'] !== null && !$updatesProgram) { ?>
+			<p><a href="<?php p(\OCA\Mihrab\Service\Updates::HOW); ?>" target="_blank" rel="noreferrer noopener"><?php p($status['kind'] === 'server' ? $l->t('How a server is updated, on each platform') : $l->t('How the program is updated')); ?></a></p>
+		<?php } ?>
+		<?php if ($_['newApp'] !== null && $_['fixed'] !== null) { ?>
+			<p><?php p($_['fixed']); ?></p>
+		<?php } ?>
+		<div class="mihrab-buttons">
+			<?php if ($updatesApp || $updatesProgram) { ?>
+				<button type="button" class="primary" id="mihrab-update"<?php if ($updatesProgram) { ?> data-program="1"<?php } if ($updatesApp) { ?> data-app="1"<?php } ?>><?php p($l->t('Update')); ?></button>
+			<?php } else { ?>
+				<button type="button" id="mihrab-look"><?php p($l->t('Look for updates')); ?></button>
+			<?php } ?>
+		</div>
+		<div>
+			<input type="checkbox" class="checkbox" id="mihrab-sync"<?php if ($_['sync']) { print_unescaped(' checked'); } ?>>
+			<label for="mihrab-sync"><?php p($l->t('Look on GitHub once a week')); ?></label>
+			<p class="settings-hint"><?php p($l->t('The program and its timetables are then kept up to date by themselves, and you are told here when there is a newer app or server.')); ?></p>
+		</div>
+	</div>
 
 	<div class="mihrab-form">
 		<h3><?php p($l->t('A server')); ?></h3>
@@ -43,7 +87,7 @@ $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
 				<?php if ($_['program'] !== null && $_['server'] !== '') { ?>
 					<button type="button" id="mihrab-program"><?php p($l->t('Use the program')); ?></button>
 				<?php } ?>
-				<?php if ($_['asset'] !== null && ($_['program'] === null || $_['installed'])) { ?>
+				<?php if ($_['asset'] !== null && ($_['program'] === null || ($_['installed'] && $_['mirrored']))) { ?>
 					<button type="button" id="mihrab-install"><?php p($_['installed'] ? $l->t('Update it') : $l->t('Download and use it')); ?></button>
 				<?php } ?>
 			</div>
@@ -52,10 +96,6 @@ $to = fn (string $route): string => $url->linkToRoute("mihrab.admin.$route");
 			<?php } elseif ($_['asset'] === null) { ?>
 				<p class="settings-hint"><?php p($l->t('There is no Mihrab program for this kind of machine (%s). Use a Mihrab server instead.', [PHP_OS_FAMILY . ' ' . php_uname('m')])); ?></p>
 			<?php } ?>
-			<div>
-				<input type="checkbox" class="checkbox" id="mihrab-sync"<?php if ($_['sync']) { print_unescaped(' checked'); } ?>>
-				<label for="mihrab-sync"><?php p($l->t('Check GitHub once a week for newer corrections and Hijri months (for the program only)')); ?></label>
-			</div>
 		<?php } ?>
 
 		<h3><?php p($l->t('Recitations')); ?></h3>

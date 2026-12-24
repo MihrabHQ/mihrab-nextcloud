@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+### Added
+- **Update**, in the settings: one press updates the app and the program it keeps. A new version is held to its checksum, and if Nextcloud does not take it, the one before is put back. `occ mihrab:update` does the same.
+- The settings show which versions there are, and what is newer, also of a server. An administrator is told on the Mihrab page.
+- **Look on GitHub once a week** now also updates the program, and is there for those who use a server.
+
 ### Changed
+- Nextcloud asks for the password before the app or the program is downloaded, as it does for its own apps.
 - The Quran page says that a recitation is kept once for everyone, and shows which are already on the server for whoever has not chosen them yet.
 - Music players get each recitation as a playlist under its reciter's name, and one artist, Quran, instead of every reciter among the artists. **Show reciters as playlists** on the Quran page turns it off, for each person, and reciters are artists with albums as in 0.1.0. After updating, sync or refresh the library in the player.
 

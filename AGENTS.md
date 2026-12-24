@@ -13,7 +13,8 @@ Short guide for anyone working in `MihrabHQ/mihrab-nextcloud`.
    environment.
 4. **No analytics, no location lookup.** The network is used only for the
    server's address, to download the recitations people have chosen, and for
-   GitHub when an administrator asks for a download or the weekly check.
+   GitHub when an administrator asks for a download, an update or the weekly
+   check.
 5. **Nothing is relayed.** A recitation is downloaded to the server whole
    (`Downloads`), and players are given only what is on its disk. No request
    from a player may ever lead to one to the recordings' source.
@@ -37,6 +38,11 @@ Short guide for anyone working in `MihrabHQ/mihrab-nextcloud`.
   `tests/unit/TranslationsTest.php` finds one that is missing.
 - Before you are done: `composer lint && composer test`, and look at the page,
   the widget and the settings in the oldest and newest Nextcloud supported.
+- **Updates** (`Updates`): the app replaces its own files only when an
+  administrator presses the button or runs `occ mihrab:update`, never by itself,
+  and never when it is from Nextcloud's app store, which does that. It asks
+  GitHub for `mihrab.tar.gz` and `SHA256SUMS.txt` by those names: installed
+  versions cannot be told of others.
 - A release only when the maintainer asks: `node scripts/release.mjs <version>`,
   once CI is green on `main`. It puts the package on GitHub; the Nextcloud app
-  store is a step of its own, and also only when asked.
+  store is a step of its own ([docs/store.md](docs/store.md)), and also only when asked.

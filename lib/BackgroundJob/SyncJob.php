@@ -7,21 +7,24 @@ namespace OCA\Mihrab\BackgroundJob;
 use OCA\Mihrab\Service\MihrabException;
 use OCA\Mihrab\Service\Program;
 use OCA\Mihrab\Service\Settings;
+use OCA\Mihrab\Service\Updates;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
 /**
- * Newer corrections and Hijri months for the program on this machine, once a
- * week where the administrator has asked for them. A server has its own
- * setting for it (`--auto-sync`).
+ * Once a week, where the administrator has asked for it: looks for newer
+ * versions, and keeps the program on this machine and its corrections and
+ * Hijri months up to date. This app and a server are only told of. A server
+ * has its own setting for its corrections (`--auto-sync`).
  */
 class SyncJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private Settings $settings,
 		private Program $program,
+		private Updates $updates,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct($time);
@@ -30,13 +33,30 @@ class SyncJob extends TimedJob {
 	}
 
 	protected function run($argument): void {
-		if (!$this->settings->sync() || $this->settings->server() !== '' || $this->program->path() === null) {
+		if (!$this->settings->sync()) {
 			return;
 		}
+		$ours = $this->settings->server() === '' && $this->program->path() !== null;
+		// Each for itself: one that fails does not keep the next from its turn.
+		$this->attempt('look for newer versions', fn () => $this->updates->look());
+		if ($ours && $this->program->installedByApp()) {
+			$this->attempt('update the program', function (): void {
+				if ($this->updates->newerThan('mihrab', $this->program->version()) !== null) {
+					@set_time_limit(900);
+					$this->program->install();
+				}
+			});
+		}
+		if ($ours) {
+			$this->attempt('fetch newer corrections', fn () => $this->program->run(['sync', '--all', '--json'], 300));
+		}
+	}
+
+	private function attempt(string $what, callable $do): void {
 		try {
-			$this->program->run(['sync', '--all', '--json'], 300);
+			$do();
 		} catch (MihrabException $e) {
-			$this->logger->warning('The weekly check for newer corrections failed: ' . $e->getMessage(), ['app' => 'mihrab']);
+			$this->logger->warning("The weekly check could not $what: " . $e->getMessage(), ['app' => 'mihrab']);
 		}
 	}
 }

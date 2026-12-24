@@ -58,6 +58,11 @@ class Program {
 		return $this->path() === $this->installedPath();
 	}
 
+	/** Whether it is taken from a copy of the releases, whose newest version is not GitHub's to tell. */
+	public function mirrored(): bool {
+		return $this->config->getSystemValueString('mihrab_release_url') !== '';
+	}
+
 	/** Why a program cannot be run here at all, or null. */
 	public function obstacle(): ?string {
 		$disabled = array_map('trim', explode(',', (string)ini_get('disable_functions')));

@@ -11,8 +11,10 @@ use OCA\Mihrab\Service\MihrabException;
 use OCA\Mihrab\Service\Program;
 use OCA\Mihrab\Service\Settings;
 use OCA\Mihrab\Service\Shelf;
+use OCA\Mihrab\Service\Updates;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -27,6 +29,7 @@ class AdminController extends Controller {
 		private Program $program,
 		private Downloads $downloads,
 		private Shelf $shelf,
+		private Updates $updates,
 		private IL10N $l,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -49,11 +52,26 @@ class AdminController extends Controller {
 			?? throw new MihrabException($this->l->t('No Mihrab server answers at the usual addresses. Enter its address instead.'))]);
 	}
 
+	#[PasswordConfirmationRequired]
 	public function install(): DataResponse {
 		return $this->answer(function () {
 			$this->program->install();
 			return $this->connection->connect('');
 		});
+	}
+
+	/** Asks GitHub for the newest versions. */
+	public function look(): DataResponse {
+		return $this->answer(function () {
+			$this->updates->look();
+			return [];
+		});
+	}
+
+	/** Updates this app. The program is updated by `install`. */
+	#[PasswordConfirmationRequired]
+	public function update(): DataResponse {
+		return $this->answer(fn () => ['version' => $this->updates->updateApp()]);
 	}
 
 	public function place(?array $place = null): DataResponse {

@@ -17,7 +17,16 @@ cd /var/www/html/custom_apps
 curl -fsSL https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest/download/mihrab.tar.gz | tar -xz
 ```
 
-The files should belong to the user the web server runs as, such as `www-data`. To update, do the same again.
+The files should belong to the user the web server runs as, such as `www-data`.
+
+## Update it
+
+**Administration settings → Mihrab → Update.** It is there when there is something newer; until then, the same place has **Look for updates**. One press updates the app and, where it keeps one, the mihrab program. In a terminal, `occ mihrab:update` does the same, and `--check` only looks.
+
+- The new version is held to its release's checksum. If Nextcloud does not take it, the one before is put back.
+- With **Look on GitHub once a week** on, the program and its timetables keep themselves up to date, and an administrator is told on the Mihrab page of a newer app.
+- A **server** is updated where it runs. The settings say when there is a newer one, and link to [how, on each platform](https://github.com/MihrabHQ/mihrab-cli/blob/main/docs/install.md#update).
+- **From 0.1.0**, which has no such button, do as in [Install it](#install-it) once more.
 
 ## Connect it
 

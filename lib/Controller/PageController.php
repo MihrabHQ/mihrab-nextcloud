@@ -8,6 +8,7 @@ use OCA\Mihrab\AppInfo\Application;
 use OCA\Mihrab\Service\MihrabException;
 use OCA\Mihrab\Service\Settings;
 use OCA\Mihrab\Service\Times;
+use OCA\Mihrab\Service\Updates;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -25,6 +26,7 @@ class PageController extends Controller {
 		IRequest $request,
 		private Times $times,
 		private Settings $settings,
+		private Updates $updates,
 		private ITimeFactory $time,
 		private IDateTimeFormatter $dates,
 		private IGroupManager $groups,
@@ -39,6 +41,7 @@ class PageController extends Controller {
 	#[NoCSRFRequired]
 	public function index(string $month = ''): TemplateResponse {
 		$user = (string)$this->userId;
+		$settings = $this->groups->isAdmin($user) ? $this->url->linkToRoute('settings.AdminSettings.index', ['section' => Application::APP_ID]) : null;
 		$params = [
 			'l' => $this->l,
 			'day' => null,
@@ -47,6 +50,9 @@ class PageController extends Controller {
 			'countdown' => null,
 			'now' => $this->time->getTime(),
 			'mendUrl' => null,
+			// Told where it is seen, to who can do something about it.
+			'newApp' => $settings === null ? null : $this->updates->app(),
+			'settingsUrl' => $settings,
 			'choices' => $this->settings->userChoices($user),
 			'place' => $this->settings->userPlace($user),
 			'times' => $this->times,
@@ -60,8 +66,8 @@ class PageController extends Controller {
 			$params['shown'] = $shown;
 		} catch (MihrabException $e) {
 			$params['error'] = $e->getMessage();
-			if ($e->getCode() === MihrabException::NOT_CONNECTED && $this->groups->isAdmin($user)) {
-				$params['mendUrl'] = $this->url->linkToRoute('settings.AdminSettings.index', ['section' => Application::APP_ID]);
+			if ($e->getCode() === MihrabException::NOT_CONNECTED) {
+				$params['mendUrl'] = $settings;
 			}
 		}
 		Util::addStyle(Application::APP_ID, 'main');

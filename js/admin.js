@@ -40,10 +40,33 @@ document.addEventListener('DOMContentLoaded', () => {
 		await connect(url)
 	})
 	on('mihrab-program', t('mihrab', 'Connecting …'), () => connect(''))
-	on('mihrab-install', t('mihrab', 'Downloading. This can take some minutes …'), async () => {
+	// Nextcloud asks for the password again before new code is put on it, as it does for its own apps.
+	const sure = () => new Promise((resolve, reject) => {
+		window.OC.PasswordConfirmation.requirePasswordConfirmation(resolve, {}, () => reject(new Error(t('mihrab', 'Nothing was changed.'))))
+	})
+	const install = async () => {
 		const answer = await window.MihrabAsk('POST', root.dataset.install)
 		if (!answer.connected) {
 			throw new Error(answer.error)
+		}
+	}
+	on('mihrab-install', t('mihrab', 'Downloading. This can take some minutes …'), async () => {
+		await sure()
+		await install()
+		window.location.reload()
+	})
+	on('mihrab-look', t('mihrab', 'Looking …'), async () => {
+		await window.MihrabAsk('POST', root.dataset.look)
+		window.location.reload()
+	})
+	on('mihrab-update', t('mihrab', 'Updating. This can take some minutes …'), async () => {
+		const { program, app } = document.getElementById('mihrab-update').dataset
+		await sure()
+		if (program) {
+			await install()
+		}
+		if (app) {
+			await window.MihrabAsk('POST', root.dataset.update)
 		}
 		window.location.reload()
 	})

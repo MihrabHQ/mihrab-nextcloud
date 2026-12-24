@@ -10,6 +10,7 @@ use OCA\Mihrab\Service\Connection;
 use OCA\Mihrab\Service\Program;
 use OCA\Mihrab\Service\Settings;
 use OCA\Mihrab\Service\Shelf;
+use OCA\Mihrab\Service\Updates;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IL10N;
 use OCP\Settings\ISettings;
@@ -22,6 +23,7 @@ class Admin implements ISettings {
 		private Downloads $downloads,
 		private Shelf $shelf,
 		private Settings $settings,
+		private Updates $updates,
 		private IL10N $l,
 	) {
 	}
@@ -30,9 +32,17 @@ class Admin implements ISettings {
 		Util::addStyle(Application::APP_ID, 'main');
 		Util::addScript(Application::APP_ID, 'place');
 		Util::addScript(Application::APP_ID, 'admin');
+		$status = $this->connection->status();
 		return new TemplateResponse(Application::APP_ID, 'settings/admin', [
 			'l' => $this->l,
-			'status' => $this->connection->status(),
+			'status' => $status,
+			'app' => $this->updates->appVersion(),
+			'looked' => $this->updates->lookedAt() > 0,
+			'newApp' => $this->updates->app(),
+			'stored' => $this->updates->fromStore(),
+			'fixed' => $this->updates->obstacle(),
+			'newMihrab' => $status['connected'] ? $this->updates->newerThan('mihrab', $status['version']) : null,
+			'mirrored' => $this->program->mirrored(),
 			'server' => $this->settings->server(),
 			'program' => $this->program->path(),
 			'installed' => $this->program->installedByApp(),

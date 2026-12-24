@@ -649,6 +649,45 @@
 	overflow-wrap: anywhere;
 }
 
+/* What is here, and what is newer. */
+#mihrab-admin .mihrab-versions {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+#mihrab-admin .mihrab-versions dt,
+#mihrab-admin .mihrab-versions dd {
+	margin: 0;
+	padding: 0;
+	width: auto;
+	text-align: start;
+}
+
+#mihrab-admin .mihrab-versions dt,
+#mihrab-admin .mihrab-versions span {
+	color: var(--color-text-maxcontrast);
+}
+
+#mihrab-updates a {
+	text-decoration: underline;
+}
+
+#mihrab-admin .mihrab-newer {
+	margin-inline-start: 6px;
+	color: var(--color-primary-element);
+}
+
+#mihrab-admin .mihrab-versions span {
+	margin-inline-start: 6px;
+}
+
+.mihrab .mihrab-new a {
+	font-weight: bold;
+	text-decoration: underline;
+}
+
 .mihrab-scroll {
 	overflow-x: auto;
 }

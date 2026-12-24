@@ -31,6 +31,9 @@ Mihrab is independent and not affiliated with any religious authority.]]></descr
 	<website>https://github.com/MihrabHQ/mihrab-nextcloud</website>
 	<bugs>https://github.com/MihrabHQ/mihrab-nextcloud/issues</bugs>
 	<repository>https://github.com/MihrabHQ/mihrab-nextcloud.git</repository>
+	<screenshot>https://raw.githubusercontent.com/MihrabHQ/mihrab-nextcloud/main/docs/img/page.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/MihrabHQ/mihrab-nextcloud/main/docs/img/quran.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/MihrabHQ/mihrab-nextcloud/main/docs/img/dashboard.png</screenshot>
 	<dependencies>
 		<php min-version="8.1"/>
 		<nextcloud min-version="32" max-version="35"/>
@@ -43,6 +46,7 @@ Mihrab is independent and not affiliated with any religious authority.]]></descr
 		<command>OCA\Mihrab\Command\Status</command>
 		<command>OCA\Mihrab\Command\Connect</command>
 		<command>OCA\Mihrab\Command\Install</command>
+		<command>OCA\Mihrab\Command\Update</command>
 		<command>OCA\Mihrab\Command\Download</command>
 	</commands>
 	<settings>
