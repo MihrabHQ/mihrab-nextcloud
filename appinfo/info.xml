@@ -8,13 +8,13 @@
 	<summary>Prayer times on your dashboard, and the Quran in your music player</summary>
 	<summary lang="sv">Bönetider på översikten och Koranen i din musikspelare</summary>
 	<summary lang="ar">مواقيت الصلاة في لوحتك، والقرآن في مشغّل الموسيقى لديك</summary>
-	<description><![CDATA[Mihrab brings the prayers and the Quran to your Nextcloud.
+	<description><![CDATA[Mihrab brings Islamic prayer times (Salah / Namaz) and the Quran to your Nextcloud.
 
-**Prayer times.** Today's times on your dashboard, with a countdown to the next prayer, and the month on a page of its own, for the city each person chooses. They match the published timetables of 28 national and regional authorities to the minute, and it says so when it cannot.
+**Prayer times & Hijri calendar.** Today's five prayers, sunrise, Islamic midnight and the last third of the night on your dashboard and on a dedicated page, with a live countdown, Hijri date, and a navigable monthly timetable for the city each person chooses (with Asr and 12h/24h options). They match the published timetables of 28 national and regional authorities to the minute, and it says so when it cannot.
 
-**The Quran in your music player.** Choose your reciters, make a key for each player, and listen in any app that speaks Subsonic: Symfonium, Tempo, Amperfy, Feishin, Music Assistant and others. The recitations are downloaded to your server first and played from there. Every surah has its right name, number, reciter, length and cover. Players can only listen: nothing can be changed from them.
+**The Quran in your music player.** Preview and choose from 59 complete recitations by 50 reciters (Hafs, Shu'bah, Warsh and Qalun), make a revocable key for each player, and listen in any app that speaks Subsonic or OpenSubsonic: Symfonium, Tempo, Amperfy, Feishin, DSub, Home Assistant Music Assistant and others. The recitations are downloaded to your server once for everyone and played from there. Every surah has its right name, number, reciter, length and cover. Players can only listen: nothing can be changed from them.
 
-It stands on [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), as a server beside Nextcloud or as a program on the same machine, which the app can put there with one button.
+It stands on [mihrab-cli](https://github.com/MihrabHQ/mihrab-cli), as a server beside Nextcloud or as a program on the same machine, which the app can install and update with one button. Available in English, Arabic and Swedish.
 
 No ads, analytics or tracking. The recitations are from [mp3quran.net](https://mp3quran.net) and [EveryAyah.com](https://everyayah.com), downloaded once by your server.
 
