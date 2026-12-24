@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const count = document.getElementById('mihrab-count')
 	const said = root.querySelector('.mihrab-albums + .mihrab-said')
 	let saving = Promise.resolve()
+	let state = JSON.parse(root.dataset.state)
 
 	// How it stands with each: on the server, on its way, or waiting.
 	const rows = new Map([...root.querySelectorAll('.mihrab-albums li')].map((row) => [row.dataset.id, row]))
@@ -23,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const under = Boolean(it) && !it.ready && chosen
 			text.classList.toggle('mihrab-wrong', under && it.note !== '')
 			text.textContent = it?.ready
-				? t('mihrab', 'On this server')
+				? (chosen ? t('mihrab', 'On this server') : t('mihrab', 'Already on this server'))
 				: !under
 					? ''
 					: it.note || (it.done > 0 ? t('mihrab', 'Downloading: {n} of {all}', { n: it.done, all: it.of }) : t('mihrab', 'Waiting to be downloaded'))
@@ -42,7 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		for (let wait = 0; ;) {
 			const asked = Date.now()
 			try {
-				const { state, more } = await ask('POST', root.dataset.download, {})
+				const { state: now, more } = await ask('POST', root.dataset.download, {})
+				state = now
 				show(state)
 				if (!Object.values(state).some((it) => it.wanted && !it.ready)) {
 					break
@@ -63,22 +65,23 @@ document.addEventListener('DOMContentLoaded', () => {
 	for (const box of boxes) {
 		box.addEventListener('change', () => {
 			tally()
+			show(state)
 			saving = saving.then(async () => {
 				try {
-					const { state } = await ask('PUT', root.dataset.choose, { recitations: boxes.filter((b) => b.checked).map((b) => b.value) })
+					state = (await ask('PUT', root.dataset.choose, { recitations: boxes.filter((b) => b.checked).map((b) => b.value) })).state
 					show(state)
 					say(said, t('mihrab', 'Saved. A player has a recitation when all of it is on this server.'))
 					work()
 				} catch (error) {
 					box.checked = !box.checked
 					tally()
+					show(state)
 					say(said, error.message, true)
 				}
 			})
 		})
 	}
 
-	const state = JSON.parse(root.dataset.state)
 	show(state)
 	if (Object.values(state).some((it) => it.wanted && !it.ready)) {
 		work()

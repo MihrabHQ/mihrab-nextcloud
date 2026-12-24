@@ -19,6 +19,10 @@ use OCP\IL10N;
  * server: while the Quran page is open it asks for them, and otherwise the
  * background job does. A turn goes on where the last one stopped, also in the
  * middle of a file.
+ *
+ * A recitation is here once, for everybody: one that somebody already has is
+ * there at once for the next who chooses it, and it goes only when nobody has
+ * it any more, and then only for room or when an administrator says so.
  */
 class Downloads {
 	private const APP = Application::APP_ID;
@@ -91,7 +95,7 @@ class Downloads {
 			return false; // and then nothing is deleted for it either
 		}
 		foreach ($unwanted as $id) {
-			$this->shelf->remove($id);
+			$this->letGo($id);
 			if ($fits()) {
 				return true;
 			}
@@ -118,11 +122,18 @@ class Downloads {
 		return $state;
 	}
 
+	/** Deletes one recitation, unless somebody has chosen it: asked again for each, since a person may choose one while others are being deleted. */
+	private function letGo(string $id): void {
+		if (!isset($this->library->wanted()[$id])) {
+			$this->shelf->remove($id);
+		}
+	}
+
 	/** Deletes what nobody has chosen. @return int bytes */
 	public function clear(): int {
 		$before = $this->shelf->used();
 		foreach (array_diff($this->shelf->ids(), array_keys($this->library->wanted())) as $id) {
-			$this->shelf->remove($id);
+			$this->letGo($id);
 		}
 		return $before - $this->shelf->used();
 	}

@@ -62,6 +62,7 @@ A recitation is a playlist under its reciter's name, and a surah a track with it
 - **Once for everyone.** What two people choose is downloaded once.
 - **It is only read.** The playlists it gives cannot be changed from a player; a new playlist, star, rating or queue sent by a player is refused, and nothing a player reports about what is played is kept. Playlists a player keeps on the device itself still work.
 - **A key opens only this.** It is not your Nextcloud password and does not open your files. Delete it on the same page, and its player stops working at once.
+- **One copy for everyone.** A recitation is on the server once, however many people have it. One that somebody else has chosen is there at once for the next person, and it stays for them when the first one takes it away or their account is deleted.
 - **Space.** Most recitations are 1 to 2 GB, and all of them about 100 GB. The administrator sets how much is allowed, 20 GB unless changed. When there is not room for a new one, those nobody has chosen any more are deleted for it; one somebody has chosen never is. They are in Nextcloud's data directory, under `appdata_…/mihrab-quran`, and are left there if the app is removed.
 - Each player that is playing holds one PHP worker while the sound is sent, as a file download does.
 - Some players put the key in the address they ask, so it can end up in your web server's log. The key can be deleted at any time.

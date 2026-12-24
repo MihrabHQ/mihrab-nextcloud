@@ -3,7 +3,11 @@
 ## Unreleased
 
 ### Changed
+- The Quran page says that a recitation is kept once for everyone, and shows which are already on the server for whoever has not chosen them yet.
 - Music players get each recitation as a playlist under its reciter's name, and one artist, Quran, instead of every reciter among the artists. **Show reciters as playlists** on the Quran page turns it off, for each person, and reciters are artists with albums as in 0.1.0. After updating, sync or refresh the library in the player.
+
+### Fixed
+- A recitation chosen in the moment unused ones are being deleted is not deleted with them.
 
 ## 0.1.0 (2026-12-23)
 

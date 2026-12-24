@@ -26,6 +26,8 @@ class DownloadsTest extends TestCase {
 	/** @var array<string, list<int>> the surahs of each recitation */
 	private array $recitations = ['one' => [1, 2, 3], 'two' => [1]];
 	private array $wanted = ['one'];
+	/** @var ?\Closure(): void done as somebody asks who wants what */
+	private ?\Closure $meanwhile = null;
 	/** @var list<string> what was asked for */
 	private array $asked = [];
 	private int $dropAfter = PHP_INT_MAX;
@@ -75,7 +77,11 @@ class DownloadsTest extends TestCase {
 			$id, $id, $id, 'Hafs', 'Quran', 'source.test', "https://source.test/$id/{surah}." . ($joined ? 'zip' : 'mp3'), $joined, $this->recitations[$id],
 			array_fill(0, 114, 'x'), array_fill(0, 114, $this->claimed ?: 166_815), $joined ? null : array_fill(0, 114, 10.45), array_fill(0, 114, ''),
 		), array_keys($this->recitations))));
-		$library->method('wanted')->willReturnCallback(fn () => array_fill_keys($this->wanted, true));
+		$library->method('wanted')->willReturnCallback(function (): array {
+			$wanted = array_fill_keys($this->wanted, true);
+			$this->meanwhile !== null && ($this->meanwhile)();
+			return $wanted;
+		});
 		$library->method('ayahs')->willReturn(3);
 		$app = $this->createMock(IAppConfig::class);
 		$app->method('getValueInt')->willReturnCallback(fn ($a, string $key, int $default) => $this->config[$key] ?? $default);
@@ -226,6 +232,16 @@ class DownloadsTest extends TestCase {
 		$this->downloads()->work(30);
 		$this->assertTrue($this->downloads()->state()['three']['ready']);
 		$this->assertSame(['one', 'three'], array_values(array_intersect(['one', 'two', 'three'], $this->shelf()->ids())));
+	}
+
+	public function testWhatIsChosenWhileOthersAreDeletedIsNot(): void {
+		$this->recitations = ['one' => [1], 'two' => [1]];
+		$this->wanted = ['one', 'two'];
+		$this->downloads()->work(30);
+		$this->wanted = [];
+		$this->meanwhile = function (): void { $this->wanted = ['two']; };
+		$this->downloads()->clear();
+		$this->assertSame(['two'], array_values(array_intersect(['one', 'two'], $this->shelf()->ids())));
 	}
 
 	public function testNoSpaceAtAllIsNoDownloads(): void {

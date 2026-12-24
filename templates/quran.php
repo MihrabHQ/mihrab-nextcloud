@@ -41,6 +41,7 @@ $row = function (?array $key) use ($l, $_): void { ?>
 			<h3><?php p($l->t('Your recitations')); ?></h3>
 			<span class="mihrab-date" id="mihrab-count" role="status" data-text="<?php p($l->t('%1$s of %2$s chosen', ['{n}', '{all}'])); ?>"><?php p($l->t('%1$s of %2$s chosen', [(string)count(array_intersect_key($_['recitations'], array_flip($chosen))), (string)count($_['recitations'])])); ?></span>
 		</div>
+		<p class="mihrab-date"><?php p($l->t('Each recitation is kept once for everyone here. One that somebody else has chosen is yours at once, and it is never deleted while anybody has it.')); ?></p>
 		<?php if ($_['off']) { ?>
 			<p class="mihrab-notice"><?php p($l->t('Nothing is downloaded on this server just now. An administrator can allow space for recordings in the settings.')); ?></p>
 		<?php } ?>
