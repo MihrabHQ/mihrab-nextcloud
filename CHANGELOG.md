@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-12-24)
+
 ### Added
 - **Update**, in the settings: one press updates the app and the program it keeps. A new version is held to its checksum, and if Nextcloud does not take it, the one before is put back. `occ mihrab:update` does the same.
 - The settings show which versions there are, and what is newer, also of a server. An administrator is told on the Mihrab page.
