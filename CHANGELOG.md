@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Music players get each recitation as a playlist under its reciter's name, and one artist, Quran, instead of every reciter among the artists. **Show reciters as playlists** on the Quran page turns it off, for each person, and reciters are artists with albums as in 0.1.0. After updating, sync or refresh the library in the player.
+
 ## 0.1.0 (2026-12-23)
 
 ### Added

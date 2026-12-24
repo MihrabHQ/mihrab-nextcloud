@@ -27,6 +27,7 @@ class RecitationTest extends TestCase {
 	private string $dir;
 	private array $chosen = ['balilah', 'husary-warsh', 'husary-qalun'];
 	private string $language = 'en';
+	private bool $playlists = false;
 	private ?\Exception $down = null;
 	private int $asked = 0;
 	/** On the server, all of it. */
@@ -88,6 +89,7 @@ class RecitationTest extends TestCase {
 		$times->method('source')->willReturn($source);
 		$config = $this->createMock(IUserConfig::class);
 		$config->method('getValueArray')->willReturnCallback(fn () => $this->chosen);
+		$config->method('getValueBool')->willReturnCallback(fn (string $user, string $app, string $key, bool $otherwise): bool => $key === 'playlists' ? $this->playlists : $otherwise);
 		$languages = $this->createMock(IFactory::class);
 		$languages->method('getUserLanguage')->willReturnCallback(fn () => $this->language);
 		$time = $this->createMock(ITimeFactory::class);
@@ -135,6 +137,40 @@ class RecitationTest extends TestCase {
 			['husary', [], 1], ['حصري', [], 1], ['husary kahf', ['husary-qalun-018', 'husary-warsh-018'], 0],
 			['بليله الكهف', ['balilah-018'], 0], ['kahf warsh', ['husary-warsh-018'], 0], ['zahrani', [], 0], ['nothing', [], 0],
 		];
+	}
+
+	public function testRecitersArePlaylistsAndNoneIsAnArtist(): void {
+		$this->playlists = true;
+		$lists = $this->ask('getPlaylists')['playlists']['playlist'];
+		$this->assertSame(['Bandar Balilah', 'Al-Husary (Qalun an Nafi)', 'Al-Husary (Warsh an Nafi)'], array_column($lists, 'name'), 'the reading only where there are two of his');
+		$this->assertSame([[114, 11400, 'cover-balilah', true]], [[$lists[0]['songCount'], $lists[0]['duration'], $lists[0]['coverArt'], $lists[0]['readonly']]]);
+
+		$list = $this->ask('getPlaylist', ['id' => 'playlist-husary-warsh'])['playlist'];
+		$this->assertSame(array_map(fn (int $n): string => sprintf('husary-warsh-%03d', $n), range(1, 114)), array_column($list['entry'], 'id'));
+
+		// Wherever a player looks, there is one artist.
+		$artists = array_merge(...array_column($this->ask('getArtists')['artists']['index'], 'artist'));
+		$this->assertSame([['artist-quran', 'Quran', 3, 'cover-quran']], array_map(fn (array $a): array => [$a['id'], $a['name'], $a['albumCount'], $a['coverArt']], $artists));
+		$found = $this->ask('search3', ['query' => '', 'songCount' => 500])['searchResult3'];
+		$this->assertCount(342, $found['song']);
+		foreach ([...$found['song'], ...$found['album'], ...$list['entry']] as $it) {
+			$this->assertSame(['Quran', 'artist-quran', [['id' => 'artist-quran', 'name' => 'Quran']]], [$it['artist'], $it['artistId'], $it['artists']]);
+		}
+		$this->assertCount(3, $this->ask('getArtist', ['id' => 'artist-quran'])['artist']['album']);
+		$this->assertStringEndsWith('/mihrab.jpg', (new Subsonic($this->library()))->cover($this->library()->of($this->user()), 'cover-quran'));
+
+		// The reciter is still found, and still said.
+		$found = $this->ask('search3', ['query' => 'husary warsh'])['searchResult3'];
+		$this->assertSame([[], ['Al-Husary (Warsh an Nafi)'], ['Al-Husary']], [$found['artist'], array_column($found['album'], 'name'), array_column($found['album'], 'displayArtist')]);
+
+		$this->language = 'ar';
+		$this->assertSame(['بندر بليلة', 'القرآن الكريم'], [$this->ask('getPlaylists')['playlists']['playlist'][0]['name'], $this->ask('getSong', ['id' => 'balilah-018'])['song']['artist']]);
+	}
+
+	public function testTurnedOffThereIsNoPlaylist(): void {
+		$this->assertSame([], $this->ask('getPlaylists')['playlists']['playlist']);
+		$this->expectExceptionCode(SubsonicException::NOT_FOUND);
+		$this->ask('getPlaylist', ['id' => 'playlist-balilah']);
 	}
 
 	/** @dataProvider changes */
@@ -190,7 +226,7 @@ class RecitationTest extends TestCase {
 	}
 
 	public function testATagSaysWhatTheServerSays(): void {
-		foreach (['en', 'ar'] as $language) {
+		foreach ([['en', false], ['ar', false], ['en', true], ['ar', true]] as [$language, $this->playlists]) {
 			$surah = $this->surah('husary-warsh-018', $language);
 			$tag = Tag::for($surah);
 			$this->assertSame(strlen($tag), Tag::length($surah));
@@ -204,7 +240,7 @@ class RecitationTest extends TestCase {
 				$frames[substr($tag, $p, 4)] = str_starts_with($body, "\x01\xff\xfe") ? mb_convert_encoding(substr($body, 3), 'UTF-8', 'UTF-16LE') : ltrim($body, "\0");
 			}
 			$this->assertSame($surah->name, $frames['TIT2']);
-			$this->assertSame($surah->recitation->album, $frames['TALB']);
+			$this->assertSame([$surah->recitation->artist(), $surah->recitation->artist(), $surah->recitation->album()], [$frames['TPE1'], $frames['TPE2'], $frames['TALB']]);
 			$this->assertSame('18/114', $frames['TRCK']);
 			$this->assertSame('حقوق التسجيل محفوظة', $frames['TCOP'], 'the source’s notice is kept');
 			$this->assertStringEndsWith((string)file_get_contents($surah->recitation->cover()), $frames['APIC']);

@@ -8,6 +8,7 @@ return ['routes' => [
 	['name' => 'place#save', 'url' => '/settings', 'verb' => 'PUT'],
 	['name' => 'quran#index', 'url' => '/quran', 'verb' => 'GET'],
 	['name' => 'quran#choose', 'url' => '/quran/recitations', 'verb' => 'PUT'],
+	['name' => 'quran#players', 'url' => '/quran/players', 'verb' => 'PUT'],
 	['name' => 'quran#download', 'url' => '/quran/download', 'verb' => 'POST'],
 	['name' => 'quran#createKey', 'url' => '/quran/keys', 'verb' => 'POST'],
 	['name' => 'quran#deleteKey', 'url' => '/quran/keys/{id}', 'verb' => 'DELETE'],

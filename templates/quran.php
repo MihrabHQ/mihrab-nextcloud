@@ -22,6 +22,7 @@ $row = function (?array $key) use ($l, $_): void { ?>
 	data-choose="<?php p($url->linkToRoute('mihrab.quran.choose')); ?>"
 	data-download="<?php p($url->linkToRoute('mihrab.quran.download')); ?>"
 	data-state="<?php p(json_encode((object)$_['state'])); ?>"
+	data-players="<?php p($url->linkToRoute('mihrab.quran.players')); ?>"
 	data-keys="<?php p($url->linkToRoute('mihrab.quran.createKey')); ?>">
 	<?php print_unescaped($this->inc('tabs', ['l' => $l, 'here' => 'quran'])); ?>
 	<h2 class="mihrab-title"><?php p($l->t('The Quran in your music player')); ?></h2>
@@ -77,6 +78,12 @@ $row = function (?array $key) use ($l, $_): void { ?>
 			<dd><?php p($l->t('A key you make below. Never your Nextcloud password.')); ?></dd>
 		</dl>
 		<p class="mihrab-date"><?php p($l->t('A player that asks for an API key takes the key alone, without the user name.')); ?></p>
+		<div class="mihrab-switch">
+			<input type="checkbox" role="switch" id="mihrab-playlists" aria-describedby="mihrab-playlists-hint"<?php if ($_['playlists']) { print_unescaped(' checked'); } ?>>
+			<label for="mihrab-playlists"><?php p($l->t('Show reciters as playlists')); ?></label>
+			<p class="mihrab-date" id="mihrab-playlists-hint"><?php p($l->t('Each recitation is a playlist with its own cover, and the list of artists in your player gets one entry, Quran, instead of every reciter. Turned off, each reciter is an artist, with his recitations as albums.')); ?></p>
+			<p class="mihrab-said" role="status"></p>
+		</div>
 	</section>
 
 	<section class="mihrab-card">

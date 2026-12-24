@@ -203,6 +203,74 @@
 	margin-top: 14px;
 }
 
+/* A choice that is on or off, and holds at once. */
+.mihrab-switch {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	column-gap: 12px;
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid var(--color-border);
+}
+
+.mihrab-switch label {
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.mihrab-switch p {
+	grid-column: 2;
+}
+
+.mihrab .mihrab-switch input {
+	appearance: none;
+	position: relative;
+	box-sizing: border-box;
+	width: 44px;
+	height: 24px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 2px solid var(--color-border-maxcontrast);
+	border-radius: 12px;
+	background: var(--color-main-background);
+	cursor: pointer;
+}
+
+.mihrab .mihrab-switch input::before {
+	content: '';
+	position: absolute;
+	inset-block-start: 4px;
+	inset-inline-start: 4px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--color-border-maxcontrast);
+	transition: inset-inline-start .15s;
+}
+
+.mihrab .mihrab-switch input:checked {
+	border-color: var(--color-primary-element);
+	background: var(--color-primary-element);
+}
+
+.mihrab .mihrab-switch input:checked::before {
+	inset-inline-start: 24px;
+	background: var(--color-primary-element-text);
+}
+
+.mihrab .mihrab-switch input:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mihrab .mihrab-switch input::before {
+		transition: none;
+	}
+}
+
 .mihrab-new-key {
 	margin-top: 14px;
 }

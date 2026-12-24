@@ -18,9 +18,9 @@ class Tag {
 	public static function for(Surah $surah): string {
 		$r = $surah->recitation;
 		$frames = self::text('TIT2', $surah->name)
-			. self::text('TPE1', $r->reciter)
-			. self::text('TPE2', $r->reciter)
-			. self::text('TALB', $r->album)
+			. self::text('TPE1', $r->artist())
+			. self::text('TPE2', $r->artist())
+			. self::text('TALB', $r->album())
 			. self::text('TRCK', $surah->number . '/114')
 			. self::text('TCON', 'Quran')
 			. self::text('TLAN', 'ara')
@@ -34,7 +34,7 @@ class Tag {
 	/** Its length without making it: a list of a thousand tracks says how long each file is. */
 	public static function length(Surah $surah): int {
 		$r = $surah->recitation;
-		$texts = [$surah->name, $r->reciter, $r->reciter, $r->album, $surah->number . '/114', 'Quran', 'ara', (string)(int)round($surah->seconds * 1000)];
+		$texts = [$surah->name, $r->artist(), $r->artist(), $r->album(), $surah->number . '/114', 'Quran', 'ara', (string)(int)round($surah->seconds * 1000)];
 		if ($surah->notice !== '') {
 			$texts[] = $surah->notice;
 		}

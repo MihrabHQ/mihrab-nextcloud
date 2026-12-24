@@ -144,6 +144,21 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	})
 
+	// Reciters as playlists, or as artists.
+	const playlists = document.getElementById('mihrab-playlists')
+	playlists.addEventListener('change', async () => {
+		const note = playlists.parentElement.querySelector('.mihrab-said')
+		playlists.disabled = true
+		try {
+			await ask('PUT', root.dataset.players, { playlists: playlists.checked })
+			say(note, t('mihrab', 'Saved. Sync or refresh the library in your player to see it.'))
+		} catch (error) {
+			playlists.checked = !playlists.checked
+			say(note, error.message, true)
+		}
+		playlists.disabled = false
+	})
+
 	// The keys.
 	const form = root.querySelector('.mihrab-new-key')
 	const name = form.querySelector('input')

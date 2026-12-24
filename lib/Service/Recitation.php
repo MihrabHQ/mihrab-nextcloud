@@ -8,6 +8,10 @@ namespace OCA\Mihrab\Service;
 class Recitation {
 	/** @var array<int, array{float, int}> by surah: its seconds and bytes, of what is on this server */
 	private array $files = [];
+	/** The name it has as a playlist, where the listener has reciters as playlists; otherwise null, and it is an album of its reciter's. */
+	private ?string $list = null;
+	/** The one artist everything is by then. */
+	private string $quran = '';
 
 	public function __construct(
 		public readonly string $id,
@@ -15,7 +19,7 @@ class Recitation {
 		public readonly string $reciter,
 		/** The reading, and the style where it is not the ordinary one: "Hafs an Asim, Mujawwad". */
 		public readonly string $reading,
-		public readonly string $album,
+		private readonly string $album,
 		/** The source's name and address, to say where it is from. */
 		public readonly string $source,
 		/** `{surah}` is the number in three digits. */
@@ -45,6 +49,30 @@ class Recitation {
 		return $this;
 	}
 
+	/** As a playlist of this name, by the one artist: a player makes its list of artists from every track it is given, so the reciter is in none of them. */
+	public function asPlaylist(string $name, string $quran): self {
+		$this->list = $name;
+		$this->quran = $quran;
+		return $this;
+	}
+
+	public function isPlaylist(): bool {
+		return $this->list !== null;
+	}
+
+	/** Who it is by, to a player. */
+	public function artist(): string {
+		return $this->list === null ? $this->reciter : $this->quran;
+	}
+
+	public function artistId(): string {
+		return $this->list === null ? $this->reciterId : 'quran';
+	}
+
+	public function album(): string {
+		return $this->list ?? $this->album;
+	}
+
 	public function surah(int $number): Surah {
 		[$seconds, $bytes] = $this->files[$number] ?? [0.0, 0];
 		return new Surah($this, $number, $this->surahs[$number - 1], $seconds, $bytes, $this->notices[$number - 1] ?? '', $this->urlOf($number));
@@ -62,6 +90,11 @@ class Recitation {
 	/** How long a surah is to be, or null. */
 	public function expected(int $number): ?float {
 		return $this->lengths[$number - 1] ?? null;
+	}
+
+	/** Everything it is looked for by. */
+	public function names(): string {
+		return "$this->reciter $this->reading $this->album $this->also";
 	}
 
 	/** Everything a surah is looked for by. */

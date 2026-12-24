@@ -8,8 +8,9 @@ use OCP\IUser;
 
 /**
  * What the music server answers, in the Subsonic protocol (1.16.1) with
- * OpenSubsonic's additions: a reciter is an artist, a recitation an album,
- * and a surah a track.
+ * OpenSubsonic's additions. A surah is a track, and a recitation a playlist
+ * of them; or, where the listener wants it so (`Library::playlists`), a
+ * reciter is an artist and a recitation an album.
  *
  * IT IS ONLY READ. What would change something here (a playlist, a star, a
  * rating, a queue, a password) is refused with the protocol's own "not
@@ -32,7 +33,6 @@ class Subsonic {
 
 	/** What a player asks on its way to playing, where there is nothing to tell: an empty answer, and not an error it shows. */
 	private const NOTHING = [
-		'getplaylists' => ['playlists' => ['playlist' => []]],
 		'getstarred' => ['starred' => ['artist' => [], 'album' => [], 'song' => []]],
 		'getstarred2' => ['starred2' => ['artist' => [], 'album' => [], 'song' => []]],
 		'getnowplaying' => ['nowPlaying' => ['entry' => []]],
@@ -101,10 +101,11 @@ class Subsonic {
 			'getsongsbygenre' => ['songsByGenre' => ['song' => strtolower((string)($sent['genre'] ?? '')) === 'quran'
 				? $this->songs($all(), $this->number($sent, 'count', 10, 500), $this->number($sent, 'offset', 0)) : []]],
 			'gettopsongs' => ['topSongs' => ['song' => $this->songs(
-				array_filter($all(), fn (Recitation $r): bool => $r->reciter === ($sent['artist'] ?? '')), $this->number($sent, 'count', 50, 500), 0)]],
+				array_filter($all(), fn (Recitation $r): bool => $r->artist() === ($sent['artist'] ?? '')), $this->number($sent, 'count', 50, 500), 0)]],
 			'search2' => ['searchResult2' => $this->search($all(), $sent, true)],
 			'search3' => ['searchResult3' => $this->search($all(), $sent, false)],
-			'getplaylist' => throw new SubsonicException('Playlist not found.', SubsonicException::NOT_FOUND),
+			'getplaylists' => ['playlists' => ['playlist' => array_values(array_map(fn (Recitation $r): array => $this->playlist($r, $user), array_filter($all(), fn (Recitation $r): bool => $r->isPlaylist())))]],
+			'getplaylist' => ['playlist' => $this->playlistWithSongs($all(), $id, $user)],
 			default => throw new SubsonicException("This server does not have \"$endpoint\".", SubsonicException::GENERIC),
 		};
 	}
@@ -116,7 +117,7 @@ class Subsonic {
 
 	/** The file of a cover, whatever it is asked for by: a cover, an album, an artist or a track. */
 	public function cover(array $all, string $id): string {
-		$bare = (string)preg_replace('/^(?:cover|album|artist)-/', '', $id);
+		$bare = (string)preg_replace('/^(?:cover|album|artist|playlist)-/', '', $id);
 		$r = $all[$bare] ?? Library::surah($all, $bare)?->recitation;
 		foreach ($all as $one) {
 			$r ??= $one->reciterId === $bare ? $one : null;
@@ -141,22 +142,22 @@ class Subsonic {
 
 	/**
 	 * @param array<string, Recitation> $all
-	 * @return array<string, non-empty-list<Recitation>> by reciter: one who recorded two readings is one artist with two albums
+	 * @return array<string, non-empty-list<Recitation>> by artist: a reciter who recorded two readings is one with two albums
 	 */
-	private function reciters(array $all): array {
-		$reciters = [];
+	private function artists(array $all): array {
+		$artists = [];
 		foreach ($all as $r) {
-			$reciters[$r->reciterId][] = $r;
+			$artists[$r->artistId()][] = $r;
 		}
-		return $reciters;
+		return $artists;
 	}
 
 	/** @param non-empty-list<Recitation> $theirs */
 	private function artist(array $theirs): array {
 		return [
-			'id' => 'artist-' . $theirs[0]->reciterId,
-			'name' => $theirs[0]->reciter,
-			'coverArt' => 'cover-' . $theirs[0]->id,
+			'id' => 'artist-' . $theirs[0]->artistId(),
+			'name' => $theirs[0]->artist(),
+			'coverArt' => 'cover-' . ($theirs[0]->isPlaylist() ? 'quran' : $theirs[0]->id), // no recitation's: the app's own
 			'albumCount' => count($theirs),
 			'mediaType' => 'artist',
 			'roles' => ['artist', 'albumartist'],
@@ -166,8 +167,8 @@ class Subsonic {
 	/** @param array<string, Recitation> $all */
 	private function index(array $all): array {
 		$letters = [];
-		foreach ($this->reciters($all) as $theirs) {
-			$name = (string)preg_replace('/^(?:Al-|Az-|ال)/u', '', $theirs[0]->reciter);
+		foreach ($this->artists($all) as $theirs) {
+			$name = (string)preg_replace('/^(?:Al-|Az-|ال)/u', '', $theirs[0]->artist());
 			$letters[mb_strtoupper(mb_substr($name, 0, 1))][] = $this->artist($theirs);
 		}
 		ksort($letters);
@@ -176,16 +177,16 @@ class Subsonic {
 
 	/** @param array<string, Recitation> $all */
 	private function artistWithAlbums(array $all, string $id): array {
-		$theirs = $this->reciters($all)[(string)preg_replace('/^artist-/', '', $id)] ?? throw new SubsonicException('Reciter not found.', SubsonicException::NOT_FOUND);
+		$theirs = $this->artists($all)[(string)preg_replace('/^artist-/', '', $id)] ?? throw new SubsonicException('Artist not found.', SubsonicException::NOT_FOUND);
 		return $this->artist($theirs) + ['album' => array_map(fn (Recitation $r): array => $this->album($r), $theirs)];
 	}
 
 	private function album(Recitation $r): array {
-		$artist = ['id' => 'artist-' . $r->reciterId, 'name' => $r->reciter];
+		$artist = ['id' => 'artist-' . $r->artistId(), 'name' => $r->artist()];
 		return [
 			'id' => 'album-' . $r->id,
-			'name' => $r->album,
-			'artist' => $r->reciter,
+			'name' => $r->album(),
+			'artist' => $r->artist(),
 			'artistId' => $artist['id'],
 			'coverArt' => 'cover-' . $r->id,
 			'songCount' => count($r->numbers),
@@ -194,7 +195,7 @@ class Subsonic {
 			'genre' => 'Quran',
 			'genres' => [['name' => 'Quran']],
 			'artists' => [$artist],
-			'displayArtist' => $r->reciter,
+			'displayArtist' => $r->reciter, // only shown: a player's artists are those above
 			'isCompilation' => false,
 			'mediaType' => 'album',
 		];
@@ -202,23 +203,49 @@ class Subsonic {
 
 	/** An album as a folder, for players that go by folders. */
 	private function folder(Recitation $r, ?string $parent = null): array {
-		return ['parent' => $parent ?? 'artist-' . $r->reciterId, 'isDir' => true, 'title' => $r->album, 'album' => $r->album] + $this->album($r);
+		return ['parent' => $parent ?? 'artist-' . $r->artistId(), 'isDir' => true, 'title' => $r->album(), 'album' => $r->album()] + $this->album($r);
 	}
 
 	private function albumWithSongs(Recitation $r): array {
 		return $this->album($r) + ['song' => $this->songs([$r], 114, 0)];
 	}
 
+	/** To be played, and not to be changed. */
+	private function playlist(Recitation $r, IUser $user): array {
+		return [
+			'id' => 'playlist-' . $r->id,
+			'name' => $r->album(),
+			'comment' => $r->reading,
+			'owner' => $user->getUID(),
+			'public' => false,
+			'readonly' => true,
+			'songCount' => count($r->numbers),
+			'duration' => (int)round($r->seconds()),
+			'created' => self::ADDED,
+			'changed' => self::ADDED,
+			'coverArt' => 'cover-' . $r->id,
+		];
+	}
+
+	/** @param array<string, Recitation> $all */
+	private function playlistWithSongs(array $all, string $id, IUser $user): array {
+		$r = $all[(string)preg_replace('/^playlist-/', '', $id)] ?? null;
+		if ($r === null || !$r->isPlaylist()) {
+			throw new SubsonicException('Playlist not found.', SubsonicException::NOT_FOUND);
+		}
+		return $this->playlist($r, $user) + ['entry' => $this->songs([$r], 114, 0)];
+	}
+
 	private function song(Surah $s): array {
 		$r = $s->recitation;
-		$artist = ['id' => 'artist-' . $r->reciterId, 'name' => $r->reciter];
+		$artist = ['id' => 'artist-' . $r->artistId(), 'name' => $r->artist()];
 		return [
 			'id' => $s->id(),
 			'parent' => 'album-' . $r->id,
 			'isDir' => false,
 			'title' => $s->name,
-			'album' => $r->album,
-			'artist' => $r->reciter,
+			'album' => $r->album(),
+			'artist' => $r->artist(),
 			'track' => $s->number,
 			'genre' => 'Quran',
 			'coverArt' => 'cover-' . $r->id,
@@ -227,7 +254,7 @@ class Subsonic {
 			'suffix' => 'mp3',
 			'duration' => (int)round($s->seconds),
 			'bitRate' => $s->kbps(),
-			'path' => sprintf('%s/%s/%03d %s.mp3', $r->reciter, $r->album, $s->number, $s->name),
+			'path' => sprintf('%s/%s/%03d %s.mp3', $r->artist(), $r->album(), $s->number, $s->name),
 			'isVideo' => false,
 			'created' => self::ADDED,
 			'albumId' => 'album-' . $r->id,
@@ -288,10 +315,10 @@ class Subsonic {
 		}
 		if (str_starts_with($id, 'artist-')) {
 			$theirs = $this->artistWithAlbums($all, $id);
-			return ['id' => $id, 'parent' => '1', 'name' => $theirs['name'], 'child' => array_map(fn (Recitation $r): array => $this->folder($r), $this->reciters($all)[substr($id, 7)])];
+			return ['id' => $id, 'parent' => '1', 'name' => $theirs['name'], 'child' => array_map(fn (Recitation $r): array => $this->folder($r), $this->artists($all)[substr($id, 7)])];
 		}
 		$r = $this->recitation($all, $id);
-		return ['id' => $id, 'parent' => 'artist-' . $r->reciterId, 'name' => $r->album, 'child' => $this->songs([$r], 114, 0)];
+		return ['id' => $id, 'parent' => 'artist-' . $r->artistId(), 'name' => $r->album(), 'child' => $this->songs([$r], 114, 0)];
 	}
 
 	/** Letters and digits only, and Arabic as it is typed: without vowel marks, and one alif, ya and ha. */
@@ -310,10 +337,10 @@ class Subsonic {
 		$has = fn (string $in): bool => array_filter($words, fn (string $w): bool => !str_contains($in, $w)) === [];
 		$page = fn (array $list, string $of): array => array_slice(array_values($list), $this->number($sent, "{$of}Offset", 0), $this->number($sent, "{$of}Count", 20, 500));
 
-		$albums = array_filter($all, fn (Recitation $r): bool => $has($this->plain("$r->reciter $r->album $r->also")));
+		$albums = array_filter($all, fn (Recitation $r): bool => $has($this->plain($r->names())));
 		$songs = [];
 		foreach ($all as $r) {
-			$whose = $this->plain("$r->reciter $r->album $r->also");
+			$whose = $this->plain($r->names());
 			foreach ($r->numbers as $n) {
 				$name = $this->plain($r->surahNames($n));
 				// "husary kahf" is one surah of his; "husary" alone is the reciter, and not all he recited.
@@ -323,7 +350,7 @@ class Subsonic {
 			}
 		}
 		return [
-			'artist' => array_map(fn (array $theirs): array => $this->artist($theirs), $page(array_filter($this->reciters($all), fn (array $a): bool => $has($this->plain($a[0]->reciter . ' ' . $a[0]->also))), 'artist')),
+			'artist' => array_map(fn (array $theirs): array => $this->artist($theirs), $page(array_filter($this->artists($all), fn (array $a): bool => $has($this->plain($a[0]->isPlaylist() ? $a[0]->artist() : $a[0]->reciter . ' ' . $a[0]->also))), 'artist')),
 			'album' => array_map(fn (Recitation $r): array => $folders ? $this->folder($r) : $this->album($r), $page($albums, 'album')),
 			'song' => array_map(fn (Surah $s): array => $this->song($s), $page($songs, 'song')),
 		];

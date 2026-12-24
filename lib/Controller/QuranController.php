@@ -57,6 +57,7 @@ class QuranController extends Controller {
 			'off' => false,
 			'size' => fn (int $bytes): string => Util::humanFileSize($bytes),
 			'chosen' => $this->library->chosen($user),
+			'playlists' => $this->library->playlists($user),
 			'error' => null,
 			'mendUrl' => null,
 			'user' => $user,
@@ -100,6 +101,14 @@ class QuranController extends Controller {
 		return $this->answer(function () use ($recitations) {
 			$this->library->choose((string)$this->userId, $recitations);
 			return ['state' => $this->downloads->state()];
+		});
+	}
+
+	#[NoAdminRequired]
+	public function players(bool $playlists): DataResponse {
+		return $this->answer(function () use ($playlists) {
+			$this->library->setPlaylists((string)$this->userId, $playlists);
+			return [];
 		});
 	}
 

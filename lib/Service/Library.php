@@ -70,9 +70,18 @@ class Library {
 		}
 	}
 
+	private function arabic(string $language): bool {
+		return in_array(strtolower(substr($language, 0, 2)), self::ARABIC_SCRIPT, true) || str_starts_with($language, 'ckb');
+	}
+
+	/** What all of it is, in a player. */
+	private function quran(bool $arabic): string {
+		return $arabic ? 'القرآن الكريم' : 'Quran';
+	}
+
 	/** @return array<string, Recitation> every recitation there is, by id, named in this language */
 	public function all(string $language): array {
-		$arabic = in_array(strtolower(substr($language, 0, 2)), self::ARABIC_SCRIPT, true) || str_starts_with($language, 'ckb');
+		$arabic = $this->arabic($language);
 		$catalogue = $this->catalogue();
 		$surahs = array_column($catalogue['surahs'], $arabic ? 'arabicName' : 'name');
 		$also = array_column($catalogue['surahs'], $arabic ? 'name' : 'arabicName');
@@ -91,7 +100,7 @@ class Library {
 				$r['reciter']['id'],
 				$r['reciter'][$name],
 				$reading($arabic),
-				($arabic ? 'القرآن الكريم' : 'Quran') . ' (' . $reading($arabic) . ')',
+				$this->quran($arabic) . ' (' . $reading($arabic) . ')',
 				$r['source']['name'],
 				$r['url'],
 				$r['files'] === 'ayah',
@@ -109,8 +118,25 @@ class Library {
 
 	/** @return array<string, Recitation> what this person's players have: what they have chosen and is on this server, all of it */
 	public function of(IUser $user): array {
-		$mine = array_intersect_key($this->all($this->languages->getUserLanguage($user)), array_flip($this->chosen($user->getUID())));
-		return array_map(fn (Recitation $r): Recitation => $r->with($this->shelf->files($r->id)), array_filter($mine, $this->shelf->has(...)));
+		$language = $this->languages->getUserLanguage($user);
+		$mine = array_intersect_key($this->all($language), array_flip($this->chosen($user->getUID())));
+		$mine = array_map(fn (Recitation $r): Recitation => $r->with($this->shelf->files($r->id)), array_filter($mine, $this->shelf->has(...)));
+		if (!$this->playlists($user->getUID())) {
+			return $mine;
+		}
+		$times = array_count_values(array_map(fn (Recitation $r): string => $r->reciterId, $mine));
+		// The reciter's name, and the reading too where there are two of his.
+		return array_map(fn (Recitation $r): Recitation => $r->asPlaylist(
+			$r->reciter . ($times[$r->reciterId] > 1 ? " ($r->reading)" : ''), $this->quran($this->arabic($language))), $mine);
+	}
+
+	/** Whether this person's players have each recitation as a playlist, and no reciter among the artists. */
+	public function playlists(string $userId): bool {
+		return $this->config->getValueBool($userId, self::APP, 'playlists', true);
+	}
+
+	public function setPlaylists(string $userId, bool $on): void {
+		$this->config->setValueBool($userId, self::APP, 'playlists', $on);
 	}
 
 	/** @return array<string, true> every recitation somebody here has chosen */

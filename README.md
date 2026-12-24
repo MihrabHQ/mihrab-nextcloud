@@ -56,11 +56,11 @@ The app is a music server that speaks Subsonic, which many players do: Symfonium
 3. **Make a key** for the player. It is shown once.
 4. In the player, add a server of the kind Subsonic or OpenSubsonic, with the address and user name on the page, and the key as the password. A player that asks for an API key takes the same key alone.
 
-A reciter is an artist, a recitation an album, and a surah a track with its own number, 1 to 114. Each has its cover, exact length and size, and the file itself carries the same tags, so a surah downloaded for a trip is named as it was on the server. Someone who uses Nextcloud in Arabic gets the names in Arabic. A search finds a surah in either language.
+A recitation is a playlist under its reciter's name, and a surah a track with its own number, 1 to 114. The reciters are not among your player's artists: those get one entry, Quran. If you would rather have each reciter as an artist and his recitations as albums, turn off **Show reciters as playlists** on the same page, then sync or refresh the library in the player. Each recitation has its cover, exact lengths and sizes, and the file itself carries the same tags, so a surah downloaded for a trip is named as it was on the server. Someone who uses Nextcloud in Arabic gets the names in Arabic. A search finds a surah in either language.
 
 - **It is played from your server, and only from there.** A player has a recitation once all of it is downloaded. Nothing is fetched because somebody plays something.
 - **Once for everyone.** What two people choose is downloaded once.
-- **It is only read.** A playlist, star, rating or queue sent by a player is refused, and nothing a player reports about what is played is kept. Playlists a player keeps on the device itself still work.
+- **It is only read.** The playlists it gives cannot be changed from a player; a new playlist, star, rating or queue sent by a player is refused, and nothing a player reports about what is played is kept. Playlists a player keeps on the device itself still work.
 - **A key opens only this.** It is not your Nextcloud password and does not open your files. Delete it on the same page, and its player stops working at once.
 - **Space.** Most recitations are 1 to 2 GB, and all of them about 100 GB. The administrator sets how much is allowed, 20 GB unless changed. When there is not room for a new one, those nobody has chosen any more are deleted for it; one somebody has chosen never is. They are in Nextcloud's data directory, under `appdata_…/mihrab-quran`, and are left there if the app is removed.
 - Each player that is playing holds one PHP worker while the sound is sent, as a file download does.
