@@ -1,5 +1,6 @@
 # Mihrab for Nextcloud
 
+[![Nextcloud App Store](https://img.shields.io/badge/Nextcloud_App_Store-Mihrab-0082C9?style=flat&logo=nextcloud&logoColor=white)](https://apps.nextcloud.com/apps/mihrab)
 [![Latest release](https://img.shields.io/github/v/release/MihrabHQ/mihrab-nextcloud?label=release&color=0E4D41&style=flat)](https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-0E4D41?style=flat)](LICENSE)
 [![Nextcloud 32–35](https://img.shields.io/badge/Nextcloud-32%E2%80%9335-0082C9?style=flat)](appinfo/info.xml)
@@ -9,6 +10,8 @@
 **Open-source, offline-first Islamic prayer times (`Salah` / `Salat` / `Namaz`), Hijri calendar & monthly timetable app, Nextcloud Dashboard widget, and self-hosted Quran OpenSubsonic / Subsonic music server for Nextcloud.**
 
 Prayer times for the city each person chooses, on the Nextcloud dashboard and on a page of their own, and the Quran in any Subsonic music player — served directly from your own Nextcloud (Nextcloud 32 to 35).
+
+**[Get it in the Nextcloud App Store](https://apps.nextcloud.com/apps/mihrab)**
 
 ![The page with today's times](docs/img/page.png)
 
@@ -25,9 +28,9 @@ The times come from [`mihrab-cli`](https://github.com/MihrabHQ/mihrab-cli), whic
 
 ## Install it
 
-In Nextcloud, open **Apps**, look for **Mihrab** and press **Download and enable**. Nextcloud then tells of new versions and installs them.
+In Nextcloud, open **Apps**, look for **Mihrab** and press **Download and enable**. Nextcloud then tells of new versions and installs them. It is [Mihrab in the Nextcloud App Store](https://apps.nextcloud.com/apps/mihrab).
 
-Without the [app store](https://apps.nextcloud.com/apps/mihrab): take `mihrab.tar.gz` from the [latest release](https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest), unpack it into Nextcloud's `custom_apps` folder (`apps`, where there is no such folder), and enable **Mihrab** under **Apps**, or with `occ app:enable mihrab`:
+Without the app store: take `mihrab.tar.gz` from the [latest release](https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest), unpack it into Nextcloud's `custom_apps` folder (`apps`, where there is no such folder), and enable **Mihrab** under **Apps**, or with `occ app:enable mihrab`:
 
 ```sh
 cd /var/www/html/custom_apps
