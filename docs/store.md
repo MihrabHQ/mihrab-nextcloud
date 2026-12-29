@@ -1,8 +1,8 @@
 # Nextcloud's app store
 
-In the store, Nextcloud itself installs Mihrab from **Apps**, tells of new versions and updates it with one press. `release.yml` is ready for it: once the two secrets below are there, each release is signed and sent to the store. Until then it is only put on GitHub.
+In the store, Nextcloud itself installs Mihrab from **Apps**, tells of new versions and updates it with one press. Each release is signed and sent to the store by `release.yml`, with the two secrets below.
 
-Once, by the maintainer:
+This was done once, in December 2026 (the certificate is good until April 2037); it is here for a key that is lost or a certificate that has to be renewed. A certificate with another key takes away every release that is in the store.
 
 1. **A key**, on your own machine. Keep `mihrab.key` somewhere safe: whoever has it can sign as Mihrab.
 
@@ -23,4 +23,4 @@ Once, by the maintainer:
    gh secret set APP_PRIVATE_KEY -R MihrabHQ/mihrab-nextcloud < mihrab.key
    ```
 
-The next release goes to the store. A signed version is known by its `appinfo/signature.json`, and the app then leaves updating to Nextcloud; those who installed it from GitHub are offered the store's next version there too. A release that has been signed once must be signed from then on.
+A signed version is known by its `appinfo/signature.json`, and the app then leaves updating to Nextcloud; those who installed it from GitHub are offered the store's next version there too. A release that has been signed once must be signed from then on.

@@ -25,7 +25,9 @@ The times come from [`mihrab-cli`](https://github.com/MihrabHQ/mihrab-cli), whic
 
 ## Install it
 
-It is not in the Nextcloud app store yet. Take `mihrab.tar.gz` from the [latest release](https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest), unpack it into Nextcloud's `custom_apps` folder (`apps`, where there is no such folder), and enable **Mihrab** under **Apps**, or with `occ app:enable mihrab`:
+In Nextcloud, open **Apps**, look for **Mihrab** and press **Download and enable**. Nextcloud then tells of new versions and installs them.
+
+Without the [app store](https://apps.nextcloud.com/apps/mihrab): take `mihrab.tar.gz` from the [latest release](https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest), unpack it into Nextcloud's `custom_apps` folder (`apps`, where there is no such folder), and enable **Mihrab** under **Apps**, or with `occ app:enable mihrab`:
 
 ```sh
 cd /var/www/html/custom_apps
@@ -35,6 +37,8 @@ curl -fsSL https://github.com/MihrabHQ/mihrab-nextcloud/releases/latest/download
 The files should belong to the user the web server runs as, such as `www-data`.
 
 ## Update it
+
+Installed from the app store, the app is updated by Nextcloud, under **Apps**. What follows is for one from GitHub, and for the mihrab program.
 
 **Administration settings → Mihrab → Update.** It is there when there is something newer; until then, the same place has **Look for updates**. One press updates the app and, where it keeps one, the mihrab program. In a terminal, `occ mihrab:update` does the same, and `--check` only looks.
 

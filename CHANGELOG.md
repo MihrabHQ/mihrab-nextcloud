@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Mihrab is in Nextcloud's app store: it is found under **Apps**, and Nextcloud tells of new versions and installs them. Whoever installed it from GitHub is offered the store's next version there too.
+
 ## 0.2.0 (2026-12-24)
 
 ### Added
